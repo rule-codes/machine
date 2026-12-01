@@ -1,0 +1,61 @@
+import Ordinal
+import Tagged
+
+extension Machine.Transform {
+
+    @safe
+    public struct Erased<Mode>: Sendable {
+
+        public let capture: Machine.Capture.RawID
+
+        @usableFromInline
+        let _apply:
+            @Sendable (
+                borrowing Machine.Capture.Frozen<Mode>,
+                Machine.Value<Mode>
+            ) -> Machine.Value<Mode>
+    }
+}
+
+extension Machine.Transform.Erased {
+
+    @inlinable
+    public func apply(
+        using captures: borrowing Machine.Capture.Frozen<Mode>,
+        _ value: Machine.Value<Mode>
+    ) -> Machine.Value<Mode> {
+        _apply(captures, value)
+    }
+}
+
+extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Reference {
+
+    @inlinable
+    public init<In, Out: Sendable>(
+        capture: Machine.Capture.ID<@Sendable (In) -> Out>
+    ) {
+        let raw = capture.raw
+        self.capture = raw
+        self._apply = { captures, value in
+            captures.withRaw(raw, as: (@Sendable (In) -> Out).self) { transform in
+                value.apply(transform)
+            }
+        }
+    }
+}
+
+extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Unchecked {
+
+    @inlinable
+    public init<In, Out>(
+        capture: Machine.Capture.ID<(In) -> Out>
+    ) {
+        let raw = capture.raw
+        self.capture = raw
+        self._apply = { captures, value in
+            captures.withRaw(raw, as: ((In) -> Out).self) { transform in
+                value.apply(transform)
+            }
+        }
+    }
+}
