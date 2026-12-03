@@ -17,10 +17,10 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Combine.Erased Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
-    typealias Combine = Machine.Combine.Erased<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
+    typealias Combine = Machine.Combine.Erased<Reference>
 
     @Test
     func `combine two integers into sum`() {

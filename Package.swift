@@ -11,20 +11,7 @@ let package = Package(
         .watchOS(.v27),
         .visionOS(.v27),
     ],
-    products: [
-        .library(
-            name: "Machine",
-            targets: ["Machine"]
-        ),
-        .library(
-            name: "Machine Standard Library Integration",
-            targets: ["Machine Standard Library Integration"]
-        ),
-        .library(
-            name: "Machine Apple Foundation Integration",
-            targets: ["Machine Apple Foundation Integration"]
-        ),
-    ],
+    products: [.library(name: "Machine", targets: ["Machine"])],
     traits: [.trait(name: "Analyze", description: "Graph analysis of machine programs")],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -43,17 +30,6 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Graph", package: "graph"),
-            ]
-        ),
-        .target(
-            name: "Machine Standard Library Integration",
-            dependencies: [.target(name: "Machine")]
-        ),
-        .target(
-            name: "Machine Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Machine"),
-                .target(name: "Machine Standard Library Integration"),
             ]
         ),
         .testTarget(

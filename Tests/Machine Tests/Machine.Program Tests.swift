@@ -24,22 +24,22 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Program Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
 
-    enum TestLeaf: Equatable, Sendable {
+    enum Leaf: Equatable, Sendable {
         case readByte
         case readInt
     }
 
-    enum TestError: Swift::Error, Sendable {
+    enum Failure: Swift::Error, Sendable {
         case failed
     }
 
-    typealias TestNode = Machine.Node<TestLeaf, TestError, Mode>
-    typealias TestBuilder = Machine.Builder<TestLeaf, TestError, Mode>
-    typealias TestProgram = Machine.Program<TestLeaf, TestError, Mode>
+    typealias TestNode = Machine.Node<Leaf, Failure, Reference>
+    typealias TestBuilder = Machine.Builder<Leaf, Failure, Reference>
+    typealias TestProgram = Machine.Program<Leaf, Failure, Reference>
 
     @Test
     func `builder creates empty program`() {
@@ -149,7 +149,7 @@ struct `Machine.Program Tests` {
         let holeId = builder.allocate(TestNode.hole)
 
         let captureID = builder.captures.insert({ (x: Int) in x * 2 } as @Sendable (Int) -> Int)
-        let transform = Machine.Transform.Erased<Mode>(capture: captureID)
+        let transform = Machine.Transform.Erased<Reference>(capture: captureID)
         let mapId = builder.allocate(TestNode.map(child: pureId, transform: transform))
 
         let program = builder.build()
@@ -233,7 +233,7 @@ struct `Machine.Program Tests` {
         let captureID = builder.captures.insert(
             { (a: Int, b: Int) in (a, b) } as @Sendable (Int, Int) -> (Int, Int)
         )
-        let combine = Machine.Combine.Erased<Mode>(capture: captureID)
+        let combine = Machine.Combine.Erased<Reference>(capture: captureID)
 
         let seqId = builder.allocate(TestNode.sequence(a: first, b: second, combine: combine))
 
@@ -252,7 +252,7 @@ struct `Machine.Program Tests` {
         var builder = TestBuilder()
 
         let child = builder.allocate(TestNode.leaf(.readByte))
-        let finalize = Machine.Finalize.Array<Mode>(elementType: Int.self, store: &builder.captures)
+        let finalize = Machine.Finalize.Array<Reference>(elementType: Int.self, store: &builder.captures)
 
         let manyId = builder.allocate(TestNode.many(child: child, finalize: finalize))
 
@@ -273,7 +273,7 @@ struct `Machine.Program Tests` {
         let captureID = builder.captures.insert(
             { (x: Int) in x as Int? } as @Sendable (Int) -> Int?
         )
-        let wrapSome = Machine.Transform.Erased<Mode>(capture: captureID)
+        let wrapSome = Machine.Transform.Erased<Reference>(capture: captureID)
         let noneValue = Value.make(Int?(nil))
 
         let optId = builder.allocate(

@@ -8,10 +8,10 @@ import Testing
 
 @Suite
 struct `Machine.Finalize.Array Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
-    typealias Finalize = Machine.Finalize.Array<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
+    typealias Finalize = Machine.Finalize.Array<Reference>
 
     @Test
     func `finalize converts values to typed array`() {

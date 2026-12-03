@@ -41,6 +41,8 @@ extension Machine.Value.Arena {
     @inlinable
     func validateHandle(_ handle: Machine.Value<Mode>.Handle, operation: StaticString) {
         guard handle.generation == generation else {
+            // swift-linter:disable:next fatal error outside tests
+            // REASON: a stale handle is a broken caller; the README states that using it traps.
             fatalError(
                 "Arena.\(operation): stale handle (generation \(handle.generation), current \(generation))"
             )
@@ -52,6 +54,8 @@ extension Machine.Value.Arena {
         validateHandle(handle, operation: "read")
         let slot = Machine.Value<Mode>._slot(handle)
         guard let value = values[Int(slot)] else {
+            // swift-linter:disable:next fatal error outside tests
+            // REASON: reading a released handle is a broken caller; the README states that it traps.
             fatalError("Arena.read: slot \(slot) is empty")
         }
         return value
@@ -62,6 +66,8 @@ extension Machine.Value.Arena {
         validateHandle(handle, operation: "release")
         let slot = Machine.Value<Mode>._slot(handle)
         guard let value = values[Int(slot)] else {
+            // swift-linter:disable:next fatal error outside tests
+            // REASON: releasing a handle twice is a broken caller; the README states that it traps.
             fatalError("Arena.release: slot \(slot) is empty")
         }
         values[Int(slot)] = nil

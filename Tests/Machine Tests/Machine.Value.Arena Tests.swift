@@ -8,10 +8,10 @@ import Testing
 
 @Suite
 struct `Machine.Value.Arena Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Value = Machine.Value<Mode>
-    typealias Arena = Machine.Value<Mode>.Arena
-    typealias Handle = Machine.Value<Mode>.Handle
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Value = Machine.Value<Reference>
+    typealias Arena = Machine.Value<Reference>.Arena
+    typealias Handle = Machine.Value<Reference>.Handle
 
     @Test
     func `init creates arena with default capacity`() {

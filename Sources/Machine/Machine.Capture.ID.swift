@@ -13,9 +13,3 @@ extension Machine.Capture {
         }
     }
 }
-
-extension Machine.Capture.ID {
-
-    @inlinable
-    public var rawValue: Int { raw.rawValue }
-}

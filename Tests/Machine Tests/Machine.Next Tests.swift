@@ -17,15 +17,15 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Next.Erased Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
 
     @Test
     func `next selects node based on input`() {
         var store = Store()
         let captureID = store.insert({ (value: Bool) in value ? 1 : 0 } as @Sendable (Bool) -> Int)
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let trueValue = Value.make(true)
@@ -39,7 +39,7 @@ struct `Machine.Next.Erased Tests` {
     func `next with integer input`() {
         var store = Store()
         let captureID = store.insert({ (index: Int) in index * 10 } as @Sendable (Int) -> Int)
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let input = Value.make(5)
@@ -58,7 +58,7 @@ struct `Machine.Next.Erased Tests` {
                 }
             } as @Sendable (String) -> Int
         )
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         #expect(next.next(using: frozen, Value.make("a")) == 0)
@@ -74,7 +74,7 @@ struct `Machine.Next.Erased Tests` {
 
         var store = Store()
         let captureID = store.insert({ (x: Int) in NodeID(value: x) } as @Sendable (Int) -> NodeID)
-        let next = Machine.Next.Erased<Mode, NodeID>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, NodeID>(capture: captureID)
         let frozen = store.freeze()
 
         let input = Value.make(42)
@@ -86,7 +86,7 @@ struct `Machine.Next.Erased Tests` {
         let offset = 100
         var store = Store()
         let captureID = store.insert({ (x: Int) in x + offset } as @Sendable (Int) -> Int)
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let input = Value.make(5)
@@ -101,7 +101,7 @@ struct `Machine.Next.Erased Tests` {
         let captureID = store.insert(
             { (choice: Choice) in choice.index } as @Sendable (Choice) -> Int
         )
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let input = Value.make(Choice(index: 7))
@@ -112,7 +112,7 @@ struct `Machine.Next.Erased Tests` {
     func `next with optional unwrap`() {
         var store = Store()
         let captureID = store.insert({ (opt: Int?) in opt ?? -1 } as @Sendable (Int?) -> Int)
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let someValue = Value.make(Int?(42))
@@ -136,7 +136,7 @@ struct `Machine.Next.Erased Tests` {
                 }
             } as @Sendable (Token) -> Int
         )
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         #expect(next.next(using: frozen, Value.make(Token.number)) == 0)
@@ -150,7 +150,7 @@ struct `Machine.Next.Erased Tests` {
         let captureID = store.insert(
             { (arr: [String]) in arr.count } as @Sendable ([String]) -> Int
         )
-        let next = Machine.Next.Erased<Mode, Int>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, Int>(capture: captureID)
         let frozen = store.freeze()
 
         let input = Value.make(["a", "b", "c"])

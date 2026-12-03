@@ -31,20 +31,20 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Frame Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
-    typealias Arena = Machine.Value<Mode>.Arena
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
+    typealias Arena = Machine.Value<Reference>.Arena
     typealias NodeID = Int
     typealias Checkpoint = Int
-    enum TestError: Swift::Error, Sendable { case failed }
-    typealias TestFrame = Machine.Frame<NodeID, Checkpoint, Mode, TestError, Never>
+    enum Failure: Swift::Error, Sendable { case failed }
+    typealias TestFrame = Machine.Frame<NodeID, Checkpoint, Reference, Failure, Never>
 
     @Test
     func `map stores transform`() {
         var store = Store()
         let captureID = store.insert({ (x: Int) in x * 2 } as @Sendable (Int) -> Int)
-        let transform = Machine.Transform.Erased<Mode>(capture: captureID)
+        let transform = Machine.Transform.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
         let frame: TestFrame = .map(transform: transform)
@@ -60,11 +60,11 @@ struct `Machine.Frame Tests` {
     @Test
     func `tryMap stores throwing transform`() throws {
         var store = Store()
-        let captureID = store.insert { (x: Int) throws(TestError) -> Int in
+        let captureID = store.insert { (x: Int) throws(Failure) -> Int in
             guard x > 0 else { throw .failed }
             return x
         }
-        let transform = Machine.Transform.Throwing<Mode, TestError>(capture: captureID)
+        let transform = Machine.Transform.Throwing<Reference, Failure>(capture: captureID)
         let frozen = store.freeze()
 
         let frame: TestFrame = .tryMap(transform: transform)
@@ -81,7 +81,7 @@ struct `Machine.Frame Tests` {
     func `flatMap stores next function`() {
         var store = Store()
         let captureID = store.insert({ (x: Bool) in x ? 1 : 0 } as @Sendable (Bool) -> NodeID)
-        let next = Machine.Next.Erased<Mode, NodeID>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, NodeID>(capture: captureID)
         let frozen = store.freeze()
 
         let frame: TestFrame = .flatMap(next: next)
@@ -98,10 +98,10 @@ struct `Machine.Frame Tests` {
     func `sequence stores sequence state`() {
         var store = Store()
         let captureID = store.insert({ (a: Int, b: Int) in a + b } as @Sendable (Int, Int) -> Int)
-        let combine = Machine.Combine.Erased<Mode>(capture: captureID)
+        let combine = Machine.Combine.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
-        let seqState = Machine.Frame<NodeID, Checkpoint, Mode, TestError, Never>.Sequence.second(
+        let seqState = Machine.Frame<NodeID, Checkpoint, Reference, Failure, Never>.Sequence.second(
             b: 5,
             combine: combine
         )
@@ -146,7 +146,7 @@ struct `Machine.Frame Tests` {
         let handle1 = arena.allocate(Value.make(1))
         let handle2 = arena.allocate(Value.make(2))
 
-        let finalize = Machine.Finalize.Array<Mode>(elementType: Int.self, store: &store)
+        let finalize = Machine.Finalize.Array<Reference>(elementType: Int.self, store: &store)
         let frozen = store.freeze()
 
         let frame: TestFrame = .many(
@@ -174,7 +174,7 @@ struct `Machine.Frame Tests` {
         var arena = Arena()
         let noneHandle = arena.allocate(Value.make(Int?(nil)))
         let captureID = store.insert({ (x: Int) in x as Int? } as @Sendable (Int) -> Int?)
-        let wrapSome = Machine.Transform.Erased<Mode>(capture: captureID)
+        let wrapSome = Machine.Transform.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
         let frame: TestFrame = .optional(
@@ -207,10 +207,10 @@ struct `Machine.Frame Tests` {
 
 @Suite
 struct `Machine.Frame.Sequence Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Value = Machine.Value<Mode>
-    typealias Arena = Machine.Value<Mode>.Arena
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Value = Machine.Value<Reference>
+    typealias Arena = Machine.Value<Reference>.Arena
     typealias NodeID = Int
 
     @Test
@@ -219,10 +219,10 @@ struct `Machine.Frame.Sequence Tests` {
         let captureID = store.insert(
             { (a: String, b: String) in a + b } as @Sendable (String, String) -> String
         )
-        let combine = Machine.Combine.Erased<Mode>(capture: captureID)
+        let combine = Machine.Combine.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
-        let seq: Machine.Frame<NodeID, Int, Mode, Never, Never>.Sequence = .second(
+        let seq: Machine.Frame<NodeID, Int, Reference, Never, Never>.Sequence = .second(
             b: 10,
             combine: combine
         )
@@ -242,10 +242,10 @@ struct `Machine.Frame.Sequence Tests` {
         var arena = Arena()
         let firstHandle = arena.allocate(Value.make(100))
         let captureID = store.insert({ (a: Int, b: Int) in a * b } as @Sendable (Int, Int) -> Int)
-        let combine = Machine.Combine.Erased<Mode>(capture: captureID)
+        let combine = Machine.Combine.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
-        let seq: Machine.Frame<NodeID, Int, Mode, Never, Never>.Sequence = .combine(
+        let seq: Machine.Frame<NodeID, Int, Reference, Never, Never>.Sequence = .combine(
             firstHandle: firstHandle,
             combine: combine
         )
@@ -264,23 +264,23 @@ struct `Machine.Frame.Sequence Tests` {
 extension `Machine.Frame Tests` {
     @Suite
     struct `Machine.Frame with Extra Tests` {
-        typealias Mode = Machine.Capture.Mode.Reference
-        typealias Store = Machine.Capture.Store<Mode>
-        typealias Value = Machine.Value<Mode>
+        typealias Reference = Machine.Capture.Mode.Reference
+        typealias Store = Machine.Capture.Store<Reference>
+        typealias Value = Machine.Value<Reference>
         typealias NodeID = Int
         typealias Checkpoint = Int
-        enum TestError: Swift::Error, Sendable { case failed }
+        enum Failure: Swift::Error, Sendable { case failed }
 
-        struct MemoEntry: Equatable, Sendable {
+        struct Memo: Equatable, Sendable {
             var nodeId: NodeID
             var position: Int
         }
 
-        typealias FrameWithExtra = Machine.Frame<NodeID, Checkpoint, Mode, TestError, MemoEntry>
+        typealias FrameWithExtra = Machine.Frame<NodeID, Checkpoint, Reference, Failure, Memo>
 
         @Test
         func `extra stores custom data`() {
-            let memo = MemoEntry(nodeId: 42, position: 100)
+            let memo = Memo(nodeId: 42, position: 100)
             let frame: FrameWithExtra = .extra(memo)
 
             if case .extra(let entry) = frame {
@@ -295,7 +295,7 @@ extension `Machine.Frame Tests` {
         func `frame with Extra can still use other cases`() {
             var store = Store()
             let captureID = store.insert({ (x: Int) in x } as @Sendable (Int) -> Int)
-            let transform = Machine.Transform.Erased<Mode>(capture: captureID)
+            let transform = Machine.Transform.Erased<Reference>(capture: captureID)
             let frame: FrameWithExtra = .map(transform: transform)
 
             if case .map = frame {
@@ -309,13 +309,13 @@ extension `Machine.Frame Tests` {
         func `mixing extra and standard frames`() {
             var store = Store()
             let captureID = store.insert({ (x: Int) in x * 2 } as @Sendable (Int) -> Int)
-            let transform = Machine.Transform.Erased<Mode>(capture: captureID)
+            let transform = Machine.Transform.Erased<Reference>(capture: captureID)
 
             var frames: [FrameWithExtra] = []
             frames.append(.map(transform: transform))
-            frames.append(.extra(MemoEntry(nodeId: 1, position: 0)))
+            frames.append(.extra(Memo(nodeId: 1, position: 0)))
             frames.append(.recursiveExit)
-            frames.append(.extra(MemoEntry(nodeId: 2, position: 10)))
+            frames.append(.extra(Memo(nodeId: 2, position: 10)))
 
             #expect(frames.count == 4)
 

@@ -24,11 +24,11 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Transform.Erased Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Value = Machine.Value<Mode>
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Frozen = Machine.Capture.Frozen<Mode>
-    typealias Transform = Machine.Transform.Erased<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Value = Machine.Value<Reference>
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Frozen = Machine.Capture.Frozen<Reference>
+    typealias Transform = Machine.Transform.Erased<Reference>
 
     @Test
     func `apply transforms value correctly`() {
@@ -132,22 +132,22 @@ struct `Machine.Transform.Erased Tests` {
 
 @Suite
 struct `Machine.Transform.Throwing Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Value = Machine.Value<Mode>
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Frozen = Machine.Capture.Frozen<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Value = Machine.Value<Reference>
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Frozen = Machine.Capture.Frozen<Reference>
 
-    enum TestError: Swift::Error, Equatable, Sendable {
+    enum Failure: Swift::Error, Equatable, Sendable {
         case negativeValue
         case overflow
     }
 
-    typealias ThrowingTransform = Machine.Transform.Throwing<Mode, TestError>
+    typealias ThrowingTransform = Machine.Transform.Throwing<Reference, Failure>
 
     @Test
     func `apply succeeds for valid input`() throws {
         var store = Store()
-        let captureID = store.insert { (x: Int) throws(TestError) -> Int in
+        let captureID = store.insert { (x: Int) throws(Failure) -> Int in
             guard x >= 0 else { throw .negativeValue }
             return x * 2
         }
@@ -162,7 +162,7 @@ struct `Machine.Transform.Throwing Tests` {
     @Test
     func `apply throws for invalid input`() {
         var store = Store()
-        let captureID = store.insert { (x: Int) throws(TestError) -> Int in
+        let captureID = store.insert { (x: Int) throws(Failure) -> Int in
             guard x >= 0 else { throw .negativeValue }
             return x * 2
         }
@@ -171,7 +171,7 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make(-5)
 
-        #expect(throws: TestError.negativeValue) {
+        #expect(throws: Failure.negativeValue) {
             try transform.apply(using: frozen, input)
         }
     }
@@ -179,7 +179,7 @@ struct `Machine.Transform.Throwing Tests` {
     @Test
     func `apply changes type with throwing`() throws {
         var store = Store()
-        let captureID = store.insert { (x: String) throws(TestError) -> Int in
+        let captureID = store.insert { (x: String) throws(Failure) -> Int in
             guard let parsed = Int(x) else { throw .overflow }
             return parsed
         }
@@ -194,7 +194,7 @@ struct `Machine.Transform.Throwing Tests` {
     @Test
     func `transform with different error types`() throws {
         enum ParseError: Swift::Error, Sendable { case invalid }
-        typealias ParseTransform = Machine.Transform.Throwing<Mode, ParseError>
+        typealias ParseTransform = Machine.Transform.Throwing<Reference, ParseError>
 
         var store = Store()
         let captureID = store.insert { (s: String) throws(ParseError) -> Int in
@@ -212,7 +212,7 @@ struct `Machine.Transform.Throwing Tests` {
     @Test
     func `transform preserves value on success`() throws {
         var store = Store()
-        let captureID = store.insert { (s: String) throws(TestError) -> String in
+        let captureID = store.insert { (s: String) throws(Failure) -> String in
             s.uppercased()
         }
         let transform = ThrowingTransform(capture: captureID)
@@ -227,7 +227,7 @@ struct `Machine.Transform.Throwing Tests` {
     func `throwing transform with closure capture`() throws {
         let maxValue = 100
         var store = Store()
-        let captureID = store.insert { (x: Int) throws(TestError) -> Int in
+        let captureID = store.insert { (x: Int) throws(Failure) -> Int in
             guard x <= maxValue else { throw .overflow }
             return x
         }

@@ -5,7 +5,8 @@ extension Machine.Capture {
 
     public struct Frozen<Mode> {
 
-        public let slots: [Slot]
+        @usableFromInline
+        let slots: [Slot]
 
         @usableFromInline
         init(__slots: [Slot]) {

@@ -24,23 +24,23 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Reference {
 
 @Suite
 struct `Machine.Node Tests` {
-    typealias Mode = Machine.Capture.Mode.Reference
-    typealias Store = Machine.Capture.Store<Mode>
-    typealias Frozen = Machine.Capture.Frozen<Mode>
-    typealias Value = Machine.Value<Mode>
+    typealias Reference = Machine.Capture.Mode.Reference
+    typealias Store = Machine.Capture.Store<Reference>
+    typealias Frozen = Machine.Capture.Frozen<Reference>
+    typealias Value = Machine.Value<Reference>
 
-    enum TestLeaf: Equatable, Sendable {
+    enum Leaf: Equatable, Sendable {
         case readByte
         case readInt
         case advance(Int)
     }
 
-    enum TestError: Swift::Error, Equatable, Sendable {
+    enum Failure: Swift::Error, Equatable, Sendable {
         case unexpected
         case overflow
     }
 
-    typealias TestNode = Machine.Node<TestLeaf, TestError, Mode>
+    typealias TestNode = Machine.Node<Leaf, Failure, Reference>
     typealias ID = TestNode.ID
 
     @Test
@@ -81,7 +81,7 @@ struct `Machine.Node Tests` {
     func `map stores child and transform`() {
         var store = Store()
         let captureID = store.insert({ (x: Int) in x * 2 } as @Sendable (Int) -> Int)
-        let transform = Machine.Transform.Erased<Mode>(capture: captureID)
+        let transform = Machine.Transform.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
         let childId = ID(0)
@@ -100,11 +100,11 @@ struct `Machine.Node Tests` {
     @Test
     func `tryMap stores child and throwing transform`() throws {
         var store = Store()
-        let captureID = store.insert { (x: Int) throws(TestError) -> Int in
+        let captureID = store.insert { (x: Int) throws(Failure) -> Int in
             guard x >= 0 else { throw .unexpected }
             return x
         }
-        let transform = Machine.Transform.Throwing<Mode, TestError>(capture: captureID)
+        let transform = Machine.Transform.Throwing<Reference, Failure>(capture: captureID)
         let frozen = store.freeze()
 
         let childId = ID(1)
@@ -124,7 +124,7 @@ struct `Machine.Node Tests` {
     func `flatMap stores child and next function`() {
         var store = Store()
         let captureID = store.insert({ (x: Bool) in x ? ID(10) : ID(20) } as @Sendable (Bool) -> ID)
-        let next = Machine.Next.Erased<Mode, ID>(capture: captureID)
+        let next = Machine.Next.Erased<Reference, ID>(capture: captureID)
         let frozen = store.freeze()
 
         let childId = ID(2)
@@ -143,7 +143,7 @@ struct `Machine.Node Tests` {
     func `sequence stores both children and combine`() {
         var store = Store()
         let captureID = store.insert({ (a: Int, b: Int) in a + b } as @Sendable (Int, Int) -> Int)
-        let combine = Machine.Combine.Erased<Mode>(capture: captureID)
+        let combine = Machine.Combine.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
         let aId = ID(0)
@@ -186,7 +186,7 @@ struct `Machine.Node Tests` {
     @Test
     func `many stores child and finalize`() {
         var store = Store()
-        let finalize = Machine.Finalize.Array<Mode>(elementType: Int.self, store: &store)
+        let finalize = Machine.Finalize.Array<Reference>(elementType: Int.self, store: &store)
         let frozen = store.freeze()
 
         let childId = ID(5)
@@ -207,7 +207,7 @@ struct `Machine.Node Tests` {
     func `optional stores child, wrapSome, and noneValue`() {
         var store = Store()
         let captureID = store.insert({ (x: Int) in x as Int? } as @Sendable (Int) -> Int?)
-        let wrapSome = Machine.Transform.Erased<Mode>(capture: captureID)
+        let wrapSome = Machine.Transform.Erased<Reference>(capture: captureID)
         let frozen = store.freeze()
 
         let childId = ID(3)

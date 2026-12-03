@@ -15,7 +15,7 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Unchecked {
         _ id: Machine.Capture.ID<Value>,
         _ body: (borrowing Value) -> R
     ) -> R {
-        let slot = slots[id.rawValue]
+        let slot = slots[id.raw]
         let value = slot.read(Value.self)
         return body(value)
     }
@@ -26,7 +26,7 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Unchecked {
         as _: Value.Type,
         _ body: (borrowing Value) -> R
     ) -> R {
-        let slot = slots[raw.rawValue]
+        let slot = slots[raw]
         let value = slot.read(Value.self)
         return body(value)
     }
@@ -37,7 +37,7 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Unchecked {
         as _: Value.Type,
         _ body: (borrowing Value) throws(E) -> R
     ) throws(E) -> R {
-        let slot = slots[raw.rawValue]
+        let slot = slots[raw]
         let value = slot.read(Value.self)
         return try body(value)
     }

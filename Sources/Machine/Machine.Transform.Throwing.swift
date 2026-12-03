@@ -38,7 +38,7 @@ extension Machine.Transform.Throwing where Mode == Machine.Capture.Mode.Referenc
         self.capture = raw
 
         self._apply = { captures, value throws(Failure) -> Machine.Value<Mode> in
-            let slot = captures.slots[raw.rawValue]
+            let slot = captures.slots[raw]
             let transform = slot.read((@Sendable (In) throws(Failure) -> Out).self)
             return try value.apply(transform)
         }
@@ -55,7 +55,7 @@ extension Machine.Transform.Throwing where Mode == Machine.Capture.Mode.Unchecke
         self.capture = raw
 
         self._apply = { captures, value throws(Failure) -> Machine.Value<Mode> in
-            let slot = captures.slots[raw.rawValue]
+            let slot = captures.slots[raw]
             let transform = slot.read(((In) throws(Failure) -> Out).self)
             return try value.apply(transform)
         }
