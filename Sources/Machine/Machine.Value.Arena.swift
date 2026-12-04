@@ -1,4 +1,4 @@
-import Ordinal
+public import Ordinal
 import Tagged
 
 extension Machine.Value {
@@ -15,8 +15,8 @@ extension Machine.Value {
         var generation: UInt32
 
         @inlinable
-        public init(capacity: Int = 64) {
-            self.values = [Machine.Value<Mode>?](repeating: nil, count: capacity)
+        public init(capacity: Cardinal = 64) {
+            self.values = [Machine.Value<Mode>?](repeating: nil, count: Int(clamping: capacity))
             self.nextSlot = 0
             self.generation = 0
         }

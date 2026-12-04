@@ -4,7 +4,7 @@ Use this package when you are writing an interpreter that runs a combinator prog
 
 ## Laws
 
-- The package never walks a program. It stores `maxDepth`, the order of `.oneOf` alternatives and the meaning of each `Machine.Frame` case, but enforcing and interpreting them is the interpreter's job.
+- The package never walks a program. It stores `depth` (the deepest recursion allowed), the order of `.oneOf` alternatives and the meaning of each `Machine.Frame` case, but enforcing and interpreting them is the interpreter's job.
 - `Machine.Node.adjacent` lists children in evaluation order: `a` before `b` for `.sequence`, alternatives in their declared order for `.oneOf`. It counts `.ref` as an edge, so the graph that `Machine.Program.analyze` sees contains a cycle for every recursive rule. `.leaf`, `.pure` and `.hole` have no edges.
 - To build a recursive rule, allocate `.hole` first, point a `.ref` at its ID, then assign the real node through the builder's subscript. `build()` does not check that every hole has been filled.
 - A capture's ID is the order in which it was inserted into the `Machine.Capture.Store`. `freeze()` consumes the store, so a `Machine.Program` holds a fixed set of captures. Every erased `Machine.Transform`, `Machine.Combine`, `Machine.Next` and `Machine.Finalize.Array` resolves its capture by that index in the frozen set.

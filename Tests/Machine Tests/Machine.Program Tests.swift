@@ -49,17 +49,17 @@ struct `Machine.Program Tests` {
     }
 
     @Test
-    func `builder stores maxDepth`() {
-        let builder = TestBuilder(maxDepth: 100)
+    func `builder stores depth`() {
+        let builder = TestBuilder(depth: 100)
         let program = builder.build()
-        #expect(program.maxDepth == 100)
+        #expect(program.depth == 100)
     }
 
     @Test
-    func `builder with nil maxDepth`() {
-        let builder = TestBuilder(maxDepth: .none)
+    func `builder with nil depth`() {
+        let builder = TestBuilder(depth: .none)
         let program = builder.build()
-        #expect(program.maxDepth == nil)
+        #expect(program.depth == nil)
     }
 
     @Test
@@ -287,6 +287,42 @@ struct `Machine.Program Tests` {
             #expect(none[as: Int?.self] == nil)
         } else {
             Issue.record("Expected optional node")
+        }
+    }
+
+    @Test
+    func `transform throwing applies the capture`() throws(Failure) {
+        var builder = TestBuilder()
+        let transform = builder.transform(throwing: { (x: Int) throws(Failure) -> Int in
+            guard x >= 0 else { throw .failed }
+            return x * 2
+        })
+        let program = builder.build()
+
+        #expect(try program.apply(transform, to: Value.make(21))[as: Int.self] == 42)
+        #expect(throws: Failure.failed) { try program.apply(transform, to: Value.make(-1)) }
+    }
+
+    @Test
+    func `captures with slot ID reads the stored value`() {
+        var builder = TestBuilder()
+        let id = builder.captures.insert(7)
+        let program = builder.build()
+
+        let read = program.captures.with(id.raw, as: Int.self) { $0 + 1 }
+        #expect(read == 8)
+    }
+
+    @Test
+    func `captures with slot ID rethrows the body error`() {
+        var builder = TestBuilder()
+        let id = builder.captures.insert(7)
+        let program = builder.build()
+
+        #expect(throws: Failure.failed) {
+            try program.captures.with(id.raw, as: Int.self) { (_: Int) throws(Failure) -> Int in
+                throw .failed
+            }
         }
     }
 }

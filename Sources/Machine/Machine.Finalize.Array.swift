@@ -6,7 +6,7 @@ extension Machine.Finalize {
     @safe
     public struct Array<Mode>: Sendable {
 
-        public let capture: Machine.Capture.RawID
+        public let capture: Machine.Capture.Slot.ID
 
         @usableFromInline
         let _finalize:
@@ -37,7 +37,7 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Reference {
         let raw = capture.raw
         self.capture = raw
         self._finalize = { captures, values in
-            captures.withRaw(raw, as: (@Sendable ([Machine.Value<Mode>]) -> [T]).self) {
+            captures.with(raw, as: (@Sendable ([Machine.Value<Mode>]) -> [T]).self) {
                 finalizeFn in
                 Machine.Value<Mode>.make(finalizeFn(values))
             }
@@ -66,7 +66,7 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Unchecked {
         let raw = capture.raw
         self.capture = raw
         self._finalize = { captures, values in
-            captures.withRaw(raw, as: (([Machine.Value<Mode>]) -> [T]).self) { finalizeFn in
+            captures.with(raw, as: (([Machine.Value<Mode>]) -> [T]).self) { finalizeFn in
                 Machine.Value<Mode>.make(finalizeFn(values))
             }
         }

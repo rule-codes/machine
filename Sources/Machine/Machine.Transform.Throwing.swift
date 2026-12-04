@@ -6,7 +6,7 @@ extension Machine.Transform {
     @safe
     public struct Throwing<Mode, Failure: Swift::Error>: Sendable {
 
-        public let capture: Machine.Capture.RawID
+        public let capture: Machine.Capture.Slot.ID
 
         @usableFromInline
         let _apply:

@@ -6,7 +6,7 @@ extension Machine.Combine {
     @safe
     public struct Erased<Mode>: Sendable {
 
-        public let capture: Machine.Capture.RawID
+        public let capture: Machine.Capture.Slot.ID
 
         @usableFromInline
         let _combine:
@@ -39,7 +39,7 @@ extension Machine.Combine.Erased where Mode == Machine.Capture.Mode.Reference {
         let raw = capture.raw
         self.capture = raw
         self._combine = { captures, a, b in
-            captures.withRaw(raw, as: (@Sendable (A, B) -> Out).self) { combineFn in
+            captures.with(raw, as: (@Sendable (A, B) -> Out).self) { combineFn in
                 a.combine(b, using: combineFn)
             }
         }
@@ -55,7 +55,7 @@ extension Machine.Combine.Erased where Mode == Machine.Capture.Mode.Unchecked {
         let raw = capture.raw
         self.capture = raw
         self._combine = { captures, a, b in
-            captures.withRaw(raw, as: ((A, B) -> Out).self) { combineFn in
+            captures.with(raw, as: ((A, B) -> Out).self) { combineFn in
                 a.combine(b, using: combineFn)
             }
         }

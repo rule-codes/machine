@@ -6,7 +6,7 @@ extension Machine.Transform {
     @safe
     public struct Erased<Mode>: Sendable {
 
-        public let capture: Machine.Capture.RawID
+        public let capture: Machine.Capture.Slot.ID
 
         @usableFromInline
         let _apply:
@@ -37,7 +37,7 @@ extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Reference 
         let raw = capture.raw
         self.capture = raw
         self._apply = { captures, value in
-            captures.withRaw(raw, as: (@Sendable (In) -> Out).self) { transform in
+            captures.with(raw, as: (@Sendable (In) -> Out).self) { transform in
                 value.apply(transform)
             }
         }
@@ -53,7 +53,7 @@ extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Unchecked 
         let raw = capture.raw
         self.capture = raw
         self._apply = { captures, value in
-            captures.withRaw(raw, as: ((In) -> Out).self) { transform in
+            captures.with(raw, as: ((In) -> Out).self) { transform in
                 value.apply(transform)
             }
         }

@@ -6,7 +6,7 @@ extension Machine.Next {
     @safe
     public struct Erased<Mode, NodeID>: Sendable {
 
-        public let capture: Machine.Capture.RawID
+        public let capture: Machine.Capture.Slot.ID
 
         @usableFromInline
         let _next:
@@ -37,7 +37,7 @@ extension Machine.Next.Erased where Mode == Machine.Capture.Mode.Reference {
         let raw = capture.raw
         self.capture = raw
         self._next = { captures, value in
-            captures.withRaw(raw, as: (@Sendable (In) -> NodeID).self) { nextFn in
+            captures.with(raw, as: (@Sendable (In) -> NodeID).self) { nextFn in
                 nextFn(value[as: In.self])
             }
         }
@@ -53,7 +53,7 @@ extension Machine.Next.Erased where Mode == Machine.Capture.Mode.Unchecked {
         let raw = capture.raw
         self.capture = raw
         self._next = { captures, value in
-            captures.withRaw(raw, as: ((In) -> NodeID).self) { nextFn in
+            captures.with(raw, as: ((In) -> NodeID).self) { nextFn in
                 nextFn(value[as: In.self])
             }
         }

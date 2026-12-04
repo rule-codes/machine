@@ -1,5 +1,5 @@
 public import Graph
-import Ordinal
+public import Ordinal
 public import Tagged
 
 extension Machine {
@@ -10,17 +10,17 @@ extension Machine {
 
         public let captures: Machine.Capture.Frozen<Mode>
 
-        public let maxDepth: Int?
+        public let depth: Cardinal?
 
         @usableFromInline
         init(
             graph: Graph.Sequential<Node<Leaf, Failure, Mode>, Node<Leaf, Failure, Mode>>,
             captures: Machine.Capture.Frozen<Mode>,
-            maxDepth: Int?
+            depth: Cardinal?
         ) {
             self.graph = graph
             self.captures = captures
-            self.maxDepth = maxDepth
+            self.depth = depth
         }
     }
 }

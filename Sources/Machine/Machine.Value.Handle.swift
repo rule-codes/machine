@@ -1,16 +1,16 @@
-import Ordinal
+public import Ordinal
 import Tagged
 
 extension Machine.Value {
 
     public struct Handle: Hashable, Sendable {
 
-        public let index: Int
+        public let index: Ordinal
 
         public let generation: UInt32
 
         @inlinable
-        public init(index: Int, generation: UInt32) {
+        public init(index: Ordinal, generation: UInt32) {
             self.index = index
             self.generation = generation
         }
@@ -21,7 +21,7 @@ extension Machine.Value {
 
     @usableFromInline
     static func _makeHandle(slot: UInt32, generation: UInt32) -> Handle {
-        Handle(index: Int(slot), generation: generation)
+        Handle(index: Ordinal(UInt(slot)), generation: generation)
     }
 
     @usableFromInline

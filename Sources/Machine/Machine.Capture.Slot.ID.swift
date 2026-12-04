@@ -1,9 +1,9 @@
 import Ordinal
 import Tagged
 
-extension Machine.Capture {
+extension Machine.Capture.Slot {
 
-    public struct RawID: Hashable, Sendable {
+    public struct ID: Hashable, Sendable {
 
         public let rawValue: Int
 

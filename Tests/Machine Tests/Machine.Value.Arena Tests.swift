@@ -155,4 +155,14 @@ struct `Machine.Value.Arena Tests` {
         let h3 = arena.allocate(Value.make("c"))
         #expect(arena.read(h3)[as: String.self] == "c")
     }
+
+    @Test
+    func `handle index is the allocation order`() {
+        var arena = Arena(capacity: 4)
+        let first = arena.allocate(Value.make(1))
+        let second = arena.allocate(Value.make(2))
+        #expect(first.index == Ordinal(0))
+        #expect(second.index == Ordinal(1))
+        #expect(second == Handle(index: 1, generation: 0))
+    }
 }

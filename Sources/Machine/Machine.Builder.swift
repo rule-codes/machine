@@ -10,13 +10,13 @@ extension Machine {
 
         public var captures: Capture.Store<Mode>
 
-        public let maxDepth: Int?
+        public let depth: Cardinal?
 
         @inlinable
-        public init(maxDepth: Int? = nil) {
+        public init(depth: Cardinal? = nil) {
             self.storage = .init()
             self.captures = Capture.Store<Mode>()
-            self.maxDepth = maxDepth
+            self.depth = depth
         }
     }
 }
@@ -47,7 +47,7 @@ extension Machine.Builder {
         Machine.Program(
             graph: storage.build(),
             captures: captures.freeze(),
-            maxDepth: maxDepth
+            depth: depth
         )
     }
 }

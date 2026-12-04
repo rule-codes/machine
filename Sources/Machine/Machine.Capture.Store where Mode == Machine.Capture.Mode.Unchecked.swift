@@ -5,7 +5,7 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Unchecked {
 
     @inlinable
     public mutating func insert<Value>(_ value: Value) -> Machine.Capture.ID<Value> {
-        let raw = Machine.Capture.RawID(slots.count)
+        let raw = Machine.Capture.Slot.ID(slots.count)
         slots.append(Machine.Capture.Slot(value))
         return Machine.Capture.ID<Value>(raw)
     }
@@ -21,19 +21,8 @@ extension Machine.Capture.Store where Mode == Machine.Capture.Mode.Unchecked {
     }
 
     @usableFromInline
-    func withRaw<Value, R>(
-        _ raw: Machine.Capture.RawID,
-        as _: Value.Type,
-        _ body: (borrowing Value) -> R
-    ) -> R {
-        let slot = slots[raw]
-        let value = slot.read(Value.self)
-        return body(value)
-    }
-
-    @usableFromInline
-    func withRawThrowing<Value, R, E: Swift::Error>(
-        _ raw: Machine.Capture.RawID,
+    func with<Value, R, E: Swift::Error>(
+        _ raw: Machine.Capture.Slot.ID,
         as _: Value.Type,
         _ body: (borrowing Value) throws(E) -> R
     ) throws(E) -> R {
