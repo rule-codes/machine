@@ -19,6 +19,14 @@ extension Machine.Builder where Mode == Machine.Capture.Mode.Reference {
         return Machine.Transform.Throwing<Mode, Failure>(capture: captureID)
     }
 
+    @available(*, deprecated, renamed: "transform(throwing:)")
+    @inlinable
+    public mutating func throwingTransform<In, Out: Sendable>(
+        _ fn: @escaping @Sendable (In) throws(Failure) -> Out
+    ) -> Machine.Transform.Throwing<Mode, Failure> {
+        transform(throwing: fn)
+    }
+
     @inlinable
     public mutating func combine<A, B, Out: Sendable>(
         _ fn: @escaping @Sendable (A, B) -> Out

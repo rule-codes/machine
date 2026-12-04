@@ -14,6 +14,13 @@ extension Machine.Value {
             self.index = index
             self.generation = generation
         }
+
+        @available(*, deprecated, message: "rewrite: Handle.init(index: Ordinal(UInt(clamping: $0)), generation: $1)")
+        @_disfavoredOverload
+        @inlinable
+        public init<Position: BinaryInteger>(index: Position, generation: UInt32) {
+            self.init(index: Ordinal(UInt(clamping: index)), generation: generation)
+        }
     }
 }
 

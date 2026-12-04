@@ -12,6 +12,12 @@ extension Machine {
 
         public let depth: Cardinal?
 
+        @available(*, deprecated, message: "rewrite: depth.map(Int.init(clamping:))")
+        @inlinable
+        public var maxDepth: Int? {
+            depth.map(Int.init(clamping:))
+        }
+
         @usableFromInline
         init(
             graph: Graph.Sequential<Node<Leaf, Failure, Mode>, Node<Leaf, Failure, Mode>>,

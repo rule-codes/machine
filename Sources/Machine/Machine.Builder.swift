@@ -12,11 +12,24 @@ extension Machine {
 
         public let depth: Cardinal?
 
+        @available(*, deprecated, message: "rewrite: depth.map(Int.init(clamping:))")
+        @inlinable
+        public var maxDepth: Int? {
+            depth.map(Int.init(clamping:))
+        }
+
         @inlinable
         public init(depth: Cardinal? = nil) {
             self.storage = .init()
             self.captures = Capture.Store<Mode>()
             self.depth = depth
+        }
+
+        @available(*, deprecated, message: "rewrite: Builder.init(depth: $0.map { limit in Cardinal(UInt(clamping: limit)) })")
+        @_disfavoredOverload
+        @inlinable
+        public init<Limit: BinaryInteger>(maxDepth: Limit?) {
+            self.init(depth: maxDepth.map { limit in Cardinal(UInt(clamping: limit)) })
         }
     }
 }

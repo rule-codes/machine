@@ -20,6 +20,13 @@ extension Machine.Value {
             self.nextSlot = 0
             self.generation = 0
         }
+
+        @available(*, deprecated, message: "rewrite: Arena.init(capacity: Cardinal(UInt(clamping: $0)))")
+        @_disfavoredOverload
+        @inlinable
+        public init<Count: BinaryInteger>(capacity: Count) {
+            self.init(capacity: Cardinal(UInt(clamping: capacity)))
+        }
     }
 }
 

@@ -13,3 +13,9 @@ extension Machine.Capture.Slot {
         }
     }
 }
+
+extension Machine.Capture {
+
+    @available(*, deprecated, renamed: "Machine.Capture.Slot.ID")
+    public typealias RawID = Slot.ID
+}
