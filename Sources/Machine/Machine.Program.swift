@@ -86,7 +86,6 @@ extension Machine.Program {
 }
 
 #if Analyze
-    public import Graph
 
     extension Machine.Program {
 
