@@ -47,7 +47,7 @@ struct `Machine.Value.Arena Tests` {
     func `allocate auto-expands capacity`() {
         var arena = Arena(capacity: 2)
 
-        (0..<10).forEach { i in
+        for i in 0..<10 {
             _ = arena.allocate(Value.make(i))
         }
 

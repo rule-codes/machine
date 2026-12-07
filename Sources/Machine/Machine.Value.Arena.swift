@@ -83,7 +83,7 @@ extension Machine.Value.Arena {
 
     @inlinable
     public mutating func reset() {
-        (0..<Int(nextSlot)).forEach { values[$0] = nil }
+        for element in 0..<Int(nextSlot) { values[element] = nil }
         nextSlot = 0
         generation &+= 1
     }
