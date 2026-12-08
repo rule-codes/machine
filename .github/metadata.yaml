@@ -1,8 +1,0 @@
-description: "Defunctionalized parser graphs with transforms stored by handle, enabling zero-copy parsing across abstraction boundaries for Swift."
-topics:
-  - molecules
-  - machine
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
