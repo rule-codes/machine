@@ -1,6 +1,6 @@
 # machine
 
-Use this package when you are writing an interpreter that runs a combinator program, such as a parser, as an explicit stack machine instead of through nested closures. It gives you the program representation and nothing that executes it. Build the program with `Machine.Builder`, which yields a `Machine.Program` whose nodes are `Machine.Node`. Your interpreter carries type-erased intermediate results as `Machine.Value` and keeps them in a `Machine.Value.Arena` while its own stack of `Machine.Frame` records what is pending. If you want a parser that already runs this way, use swift-parser-machine or swift-binary-parser, which supply the interpreter loop.
+Use this package when you are writing an interpreter that runs a combinator program, such as a parser, as an explicit stack machine instead of through nested closures. It gives you the program representation and nothing that executes it. Build the program with `Machine.Builder`, which yields a `Machine.Program` whose nodes are `Machine.Node`. Your interpreter carries type-erased intermediate results as `Machine.Value` and keeps them in a `Machine.Value.Arena` while its own stack of `Machine.Frame` records what is pending. If you want a parser that already runs this way, use parser-machine or swift-binary-parser, which supply the interpreter loop.
 
 ## Laws
 
