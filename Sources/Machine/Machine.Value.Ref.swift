@@ -10,7 +10,7 @@ extension Machine.Value {
 
         @usableFromInline
         init(_pointer: UnsafePointer<T>) {
-            unsafe (self._pointer = _pointer)
+            unsafe self._pointer = _pointer
         }
     }
 }

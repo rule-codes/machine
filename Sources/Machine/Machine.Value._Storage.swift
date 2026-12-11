@@ -16,7 +16,7 @@ extension Machine.Value {
 
         @usableFromInline
         init(payload: UnsafeMutableRawPointer, table: _Table) {
-            unsafe (self.payload = payload)
+            unsafe self.payload = payload
             self.table = table
         }
 

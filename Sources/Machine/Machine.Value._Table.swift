@@ -12,10 +12,10 @@ extension Machine.Value {
 
         @usableFromInline
         init<T: ~Copyable>(_: T.Type) {
-            unsafe (self.destroy = { raw in
+            unsafe self.destroy = { raw in
                 unsafe raw.assumingMemoryBound(to: T.self).deinitialize(count: 1)
                 unsafe raw.deallocate()
-            })
+            }
         }
     }
 }

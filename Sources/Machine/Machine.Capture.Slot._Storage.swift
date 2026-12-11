@@ -19,8 +19,8 @@ extension Machine.Capture.Slot {
             payload: UnsafeMutableRawPointer,
             destroy: @escaping @Sendable (UnsafeMutableRawPointer) -> Void
         ) {
-            unsafe (self.payload = payload)
-            unsafe (self.destroy = destroy)
+            unsafe self.payload = payload
+            unsafe self.destroy = destroy
         }
 
         deinit {
