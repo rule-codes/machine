@@ -1,15 +1,14 @@
 import Ordinal
+public import Ownership
 import Tagged
 
 extension Machine.Capture.Slot {
 
     @usableFromInline
     @safe
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the pointer and the destroy closure are let; the pointee is written in Slot.init before this class exists and only read after. A slot is reached only through Capture.Store, which is not Sendable, or Capture.Frozen, which is Sendable only in Reference mode, where insert takes only Sendable values.
-    final class _Storage: @unchecked Sendable {
+    final class _Storage: Sendable {
         @usableFromInline
-        let payload: UnsafeMutableRawPointer
+        let erased: Ownership.Erased.Pointer
 
         @usableFromInline
         let destroy: @Sendable (UnsafeMutableRawPointer) -> Void
@@ -19,7 +18,7 @@ extension Machine.Capture.Slot {
             payload: UnsafeMutableRawPointer,
             destroy: @escaping @Sendable (UnsafeMutableRawPointer) -> Void
         ) {
-            unsafe self.payload = payload
+            unsafe self.erased = Ownership.Erased.Pointer(payload)
             unsafe self.destroy = destroy
         }
 
@@ -27,4 +26,10 @@ extension Machine.Capture.Slot {
             unsafe destroy(payload)
         }
     }
+}
+
+extension Machine.Capture.Slot._Storage {
+
+    @usableFromInline
+    var payload: UnsafeMutableRawPointer { unsafe erased.raw }
 }

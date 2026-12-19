@@ -1,22 +1,21 @@
 import Ordinal
+public import Ownership
 import Tagged
 
 extension Machine.Value {
 
     @usableFromInline
     @safe
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the pointer and the table are let; the pointee is written in make(_:) before this class exists and only read after. Value is Sendable only when its Mode is, and Reference mode's make(_:) takes only Sendable values.
-    final class _Storage: @unchecked Sendable {
+    final class _Storage: Sendable {
         @usableFromInline
-        let payload: UnsafeMutableRawPointer
+        let erased: Ownership.Erased.Pointer
 
         @usableFromInline
         let table: _Table
 
         @usableFromInline
         init(payload: UnsafeMutableRawPointer, table: _Table) {
-            unsafe self.payload = payload
+            unsafe self.erased = Ownership.Erased.Pointer(payload)
             self.table = table
         }
 
@@ -24,4 +23,10 @@ extension Machine.Value {
             unsafe table.destroy(payload)
         }
     }
+}
+
+extension Machine.Value._Storage {
+
+    @usableFromInline
+    var payload: UnsafeMutableRawPointer { unsafe erased.raw }
 }

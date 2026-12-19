@@ -5,11 +5,11 @@ extension Machine.Capture.Slot {
 
     public struct ID: Hashable, Sendable {
 
-        public let rawValue: Int
+        public let index: Int
 
         @usableFromInline
-        init(_ rawValue: Int) {
-            self.rawValue = rawValue
+        init(_ index: Int) {
+            self.index = index
         }
     }
 }
