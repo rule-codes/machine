@@ -21,3 +21,5 @@ extension Machine.Capture.Store {
         Machine.Capture.Frozen(__slots: slots)
     }
 }
+
+extension Machine.Capture.Store: Swift.Sendable where Mode: Swift.Sendable {}

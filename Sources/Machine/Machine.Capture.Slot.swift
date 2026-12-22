@@ -10,12 +10,6 @@ extension Machine.Capture {
         @usableFromInline
         let storage: _Storage
 
-        #if DEBUG
-            @usableFromInline
-
-            let debugName: String
-        #endif
-
         @inlinable
         init<T>(_ value: T) {
             let pointer = UnsafeMutablePointer<T>.allocate(capacity: 1)
@@ -29,13 +23,6 @@ extension Machine.Capture {
                     unsafe raw.deallocate()
                 }
             )
-            #if DEBUG
-                #if hasFeature(Embedded)
-                    self.debugName = "<embedded: reflection unavailable>"
-                #else
-                    self.debugName = String(reflecting: T.self)
-                #endif
-            #endif
         }
     }
 }
@@ -47,15 +34,9 @@ extension Machine.Capture.Slot {
         unsafe UnsafePointer(storage.payload.assumingMemoryBound(to: T.self))
     }
 
-    public func read<T>(_: T.Type) -> T {
-        #if DEBUG
-            precondition(
-                type == ObjectIdentifier(T.self),
-                "Capture type mismatch: expected \(T.self), stored \(debugName)"
-            )
-        #else
-            precondition(type == ObjectIdentifier(T.self))
-        #endif
+    @usableFromInline
+    func read<T>(_: T.Type) -> T {
+        precondition(type == ObjectIdentifier(T.self))
         return unsafe _project(T.self).pointee
     }
 }

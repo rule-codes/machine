@@ -43,22 +43,4 @@ extension Machine.Node {
 
 extension Machine.Node {
 
-    public var adjacent: [ID] {
-        switch self {
-        case .leaf, .pure, .hole: return []
-        case .map(let child, _): return [child]
-        case .tryMap(let child, _): return [child]
-        case .flatMap(let child, _): return [child]
-        case .sequence(let a, let b, _): return [a, b]
-        case .oneOf(let ids): return ids
-        case .many(let child, _): return [child]
-        case .fold(let child, _, _): return [child]
-        case .optional(let child, _, _): return [child]
-        case .ref(let id): return [id]
-        }
-    }
-
-    public static var extract: Graph.Adjacency.Extract<Self, Self, [ID]> {
-        Graph.Adjacency.Extract { $0.adjacent }
-    }
 }

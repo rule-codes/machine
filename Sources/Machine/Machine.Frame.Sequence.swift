@@ -11,3 +11,5 @@ extension Machine.Frame {
         case combine(firstHandle: Machine.Value<Mode>.Handle, combine: Machine.Combine.Erased<Mode>)
     }
 }
+
+extension Machine.Frame.Sequence: Swift.Sendable where NodeID: Swift.Sendable, Checkpoint: Swift.Sendable, Mode: Swift.Sendable, Failure: Swift.Sendable, Extra: Swift.Sendable {}

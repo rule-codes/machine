@@ -15,10 +15,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Machine` (library)
 
-## Traits
-
-- `Analyze`
-
 ## Platforms
 
 - macOS 27

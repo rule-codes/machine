@@ -12,17 +12,12 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [.library(name: "Machine", targets: ["Machine"])],
-    traits: [.trait(name: "Analyze", description: "Graph analysis of machine programs")],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/graph",
-            branch: "main",
-            traits: [.trait(name: "Algorithms", condition: .when(traits: ["Analyze"]))]
-        ),
+        .package(url: "https://github.com/rule-codes/graph", branch: "main"),
     ],
     targets: [
         .target(

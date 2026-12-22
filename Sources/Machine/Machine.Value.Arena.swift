@@ -8,7 +8,6 @@ extension Machine.Value {
         var values: [Machine.Value<Mode>?]
 
         @usableFromInline
-
         var nextSlot: UInt32
 
         @usableFromInline
@@ -39,30 +38,28 @@ extension Machine.Value.Arena {
     }
 
     @inlinable
-    func validateHandle(_ handle: Machine.Value<Mode>.Handle, operation: StaticString) {
+    func validateHandle(_ handle: Machine.Value<Mode>.Handle) {
         guard handle.generation == generation else {
-            preconditionFailure(
-                "Arena.\(operation): stale handle (generation \(handle.generation), current \(generation))"
-            )
+            preconditionFailure()
         }
     }
 
     @inlinable
     public func read(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode> {
-        validateHandle(handle, operation: "read")
+        validateHandle(handle)
         let slot = Machine.Value<Mode>._slot(handle)
         guard let value = values[Int(slot)] else {
-            preconditionFailure("Arena.read: slot \(slot) is empty")
+            preconditionFailure()
         }
         return value
     }
 
     @inlinable
     public mutating func release(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode> {
-        validateHandle(handle, operation: "release")
+        validateHandle(handle)
         let slot = Machine.Value<Mode>._slot(handle)
         guard let value = values[Int(slot)] else {
-            preconditionFailure("Arena.release: slot \(slot) is empty")
+            preconditionFailure()
         }
         values[Int(slot)] = nil
         return value
@@ -75,3 +72,5 @@ extension Machine.Value.Arena {
         generation &+= 1
     }
 }
+
+extension Machine.Value.Arena: Swift.Sendable where Mode: Swift.Sendable {}

@@ -293,14 +293,15 @@ struct `Machine.Program Tests` {
     @Test
     func `transform throwing applies the capture`() throws(Failure) {
         var builder = TestBuilder()
-        let transform = builder.transform(throwing: { (x: Int) throws(Failure) -> Int in
+        let double: @Sendable (Int) throws(Failure) -> Int = { (x: Int) throws(Failure) -> Int in
             guard x >= 0 else { throw .failed }
             return x * 2
-        })
+        }
+        let transform = Machine.Transform.Throwing<Reference, Failure>(capture: builder.captures.insert(double))
         let program = builder.build()
 
-        #expect(try program.apply(transform, to: Value.make(21))[as: Int.self] == 42)
-        #expect(throws: Failure.failed) { try program.apply(transform, to: Value.make(-1)) }
+        #expect(try transform.apply(using: program.captures, Value.make(21))[as: Int.self] == 42)
+        #expect(throws: Failure.failed) { try transform.apply(using: program.captures, Value.make(-1)) }
     }
 
     @Test

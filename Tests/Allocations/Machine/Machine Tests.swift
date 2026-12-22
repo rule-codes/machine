@@ -6,7 +6,7 @@
 
     // CEILING: these calls build the storage they return or keep: the builder's graph and capture store,
     //   the arena's slots, a value's payload and type table, a capture's slot, and the closure that a
-    //   finalizer or an adjacency extraction holds.
+    //   finalizer holds.
     extension Allocations {
         @Test
         func `Machine.Builder.init(depth:) makes its storage`() {
@@ -56,13 +56,6 @@
                 expected: 4
             ) {
                 Benchmark.consume(Machine.Finalize.Array<Machine.Capture.Mode.Unchecked>(elementType: Int.self, store: &store))
-            }
-        }
-
-        @Test
-        func `Machine.Node.extract holds its closure`() {
-            Self.record("Machine.Node.extract", expected: 1) {
-                Benchmark.consume(Machine.Node<Int, CancellationError, Int>.extract)
             }
         }
 

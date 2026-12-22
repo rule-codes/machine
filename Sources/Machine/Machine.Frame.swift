@@ -41,3 +41,5 @@ extension Machine {
         case extra(Extra)
     }
 }
+
+extension Machine.Frame: Swift.Sendable where NodeID: Swift.Sendable, Checkpoint: Swift.Sendable, Mode: Swift.Sendable, Failure: Swift.Sendable, Extra: Swift.Sendable {}
