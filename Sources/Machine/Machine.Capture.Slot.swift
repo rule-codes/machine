@@ -16,7 +16,7 @@ extension Machine.Capture {
             let debugName: String
         #endif
 
-        @usableFromInline
+        @inlinable
         init<T>(_ value: T) {
             let pointer = UnsafeMutablePointer<T>.allocate(capacity: 1)
             unsafe pointer.initialize(to: value)
