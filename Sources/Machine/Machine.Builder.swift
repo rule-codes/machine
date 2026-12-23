@@ -51,3 +51,5 @@ extension Machine.Builder {
         )
     }
 }
+
+extension Machine.Builder: Swift.Sendable where Leaf: Swift.Sendable, Failure: Swift.Sendable, Mode: Swift.Sendable {}
