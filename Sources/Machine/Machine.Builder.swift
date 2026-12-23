@@ -14,7 +14,7 @@ extension Machine {
 
         @inlinable
         public init(depth: Cardinal? = nil) {
-            self.storage = .init()
+            self.storage = .init(capacity: .one)
             self.captures = Capture.Store<Mode>()
             self.depth = depth
         }
