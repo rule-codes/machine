@@ -26,6 +26,9 @@ extension Machine.Value {
 
     @usableFromInline
     static func _slot(_ handle: Handle) -> UInt32 {
-        UInt32(handle.index)
+        guard let slot = UInt32(exactly: UInt(bitPattern: Int(bitPattern: handle.index))) else {
+            preconditionFailure("Machine.Value.Handle: no slot has this index")
+        }
+        return slot
     }
 }
