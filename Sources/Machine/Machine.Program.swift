@@ -31,6 +31,6 @@ extension Machine.Program {
 
     @inlinable
     public subscript(id: Machine.Node<Leaf, Failure, Mode>.ID) -> Machine.Node<Leaf, Failure, Mode> {
-        graph[id]
+        graph[unchecked: id]
     }
 }

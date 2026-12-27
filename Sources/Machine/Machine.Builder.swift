@@ -38,8 +38,8 @@ extension Machine.Builder {
     @inlinable
     public subscript(id: Machine.Node<Leaf, Failure, Mode>.ID) -> Machine.Node<Leaf, Failure, Mode>
     {
-        get { storage[id] }
-        set { storage[id] = newValue }
+        get { storage[unchecked: id] }
+        set { storage[unchecked: id] = newValue }
     }
 
     @inlinable
