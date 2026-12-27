@@ -8,15 +8,12 @@ extension Machine.Value {
         var values: [Machine.Value<Mode>?]
 
         @usableFromInline
-        var nextSlot: UInt32
-
-        @usableFromInline
         var generation: UInt32
 
         @inlinable
         public init(capacity: Cardinal = 64) {
-            self.values = [Machine.Value<Mode>?](repeating: nil, count: Int(clamping: capacity))
-            self.nextSlot = 0
+            self.values = []
+            self.values.reserveCapacity(Int(clamping: capacity))
             self.generation = 0
         }
     }
@@ -28,47 +25,35 @@ extension Machine.Value.Arena {
     public mutating func allocate(
         _ value: consuming Machine.Value<Mode>
     ) -> Machine.Value<Mode>.Handle {
-        let slot = nextSlot
-        if Int(slot) >= values.count {
-            values.append(contentsOf: repeatElement(nil, count: Swift.max(values.count, 1)))
-        }
-        values[Int(slot)] = value
-        nextSlot += 1
-        return Machine.Value._makeHandle(slot: slot, generation: generation)
+        let index = Ordinal(UInt(bitPattern: values.count))
+        values.append(value)
+        return Machine.Value<Mode>.Handle(index: index, generation: generation)
     }
 
     @inlinable
-    func validateHandle(_ handle: Machine.Value<Mode>.Handle) {
-        guard handle.generation == generation else {
-            preconditionFailure()
-        }
+    func slot(_ handle: Machine.Value<Mode>.Handle) -> Int? {
+        guard handle.generation == generation,
+            let slot = Int(exactly: handle.index),
+            slot < values.count
+        else { return nil }
+        return slot
     }
 
     @inlinable
-    public func read(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode> {
-        validateHandle(handle)
-        let slot = Machine.Value<Mode>._slot(handle)
-        guard let value = values[Int(slot)] else {
-            preconditionFailure()
-        }
-        return value
+    public func read(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode>? {
+        guard let slot = slot(handle) else { return nil }
+        return values[slot]
     }
 
     @inlinable
-    public mutating func release(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode> {
-        validateHandle(handle)
-        let slot = Machine.Value<Mode>._slot(handle)
-        guard let value = values[Int(slot)] else {
-            preconditionFailure()
-        }
-        values[Int(slot)] = nil
-        return value
+    public mutating func release(_ handle: Machine.Value<Mode>.Handle) -> Machine.Value<Mode>? {
+        guard let slot = slot(handle) else { return nil }
+        return values[slot].take()
     }
 
     @inlinable
     public mutating func reset() {
-        for element in 0..<Int(nextSlot) { values[element] = nil }
-        nextSlot = 0
+        values.removeAll(keepingCapacity: true)
         generation &+= 1
     }
 }

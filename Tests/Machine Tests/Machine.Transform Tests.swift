@@ -39,7 +39,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make(21)
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 42)
+        #expect(output?[as: Int.self] == 42)
     }
 
     @Test
@@ -51,7 +51,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make(123)
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: String.self] == "123")
+        #expect(output?[as: String.self] == "123")
     }
 
     @Test
@@ -63,7 +63,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make("unchanged")
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: String.self] == "unchanged")
+        #expect(output?[as: String.self] == "unchanged")
     }
 
     @Test
@@ -76,7 +76,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make(5)
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 50)
+        #expect(output?[as: Int.self] == 50)
     }
 
     @Test
@@ -96,7 +96,7 @@ struct `Machine.Transform.Erased Tests` {
         let input = Value.make(Input(value: 7))
         let output = transform.apply(using: frozen, input)
 
-        #expect(output[as: Output.self].doubled == 14)
+        #expect(output?[as: Output.self]?.doubled == 14)
     }
 
     @Test
@@ -112,7 +112,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make(5)
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: Int?.self] == 5)
+        #expect(output?[as: Int?.self] == 5)
     }
 
     @Test
@@ -126,7 +126,7 @@ struct `Machine.Transform.Erased Tests` {
 
         let input = Value.make([1, 2, 3])
         let output = transform.apply(using: frozen, input)
-        #expect(output[as: [Int].self] == [2, 4, 6])
+        #expect(output?[as: [Int].self] == [2, 4, 6])
     }
 }
 
@@ -156,7 +156,7 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make(21)
         let output = try transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 42)
+        #expect(output?[as: Int.self] == 42)
     }
 
     @Test
@@ -188,7 +188,7 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make("42")
         let output = try transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 42)
+        #expect(output?[as: Int.self] == 42)
     }
 
     @Test
@@ -206,7 +206,7 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make("99")
         let output = try transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 99)
+        #expect(output?[as: Int.self] == 99)
     }
 
     @Test
@@ -220,7 +220,7 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make("hello")
         let output = try transform.apply(using: frozen, input)
-        #expect(output[as: String.self] == "HELLO")
+        #expect(output?[as: String.self] == "HELLO")
     }
 
     @Test
@@ -236,6 +236,38 @@ struct `Machine.Transform.Throwing Tests` {
 
         let input = Value.make(50)
         let output = try transform.apply(using: frozen, input)
-        #expect(output[as: Int.self] == 50)
+        #expect(output?[as: Int.self] == 50)
+    }
+
+    @Test
+    func `a value of another type gives nothing`() throws(Failure) {
+        var store = Store()
+        let double: @Sendable (Int) -> Int = { $0 * 2 }
+        let halve: @Sendable (Int) throws(Failure) -> Int = { (x: Int) throws(Failure) -> Int in x / 2 }
+        let transform = Machine.Transform.Erased<Reference>(capture: store.insert(double))
+        let throwing = Machine.Transform.Throwing<Reference, Failure>(capture: store.insert(halve))
+        let frozen = store.freeze()
+
+        #expect(transform.apply(using: frozen, Value.make("4")) == nil)
+        #expect(try throwing.apply(using: frozen, Value.make("4")) == nil)
+    }
+
+    @Test
+    func `the captures of another program give nothing`() throws(Failure) {
+        var store = Store()
+        let double: @Sendable (Int) -> Int = { $0 * 2 }
+        let halve: @Sendable (Int) throws(Failure) -> Int = { (x: Int) throws(Failure) -> Int in x / 2 }
+        let transform = Machine.Transform.Erased<Reference>(capture: store.insert(double))
+        let throwing = Machine.Transform.Throwing<Reference, Failure>(capture: store.insert(halve))
+        let empty = Store().freeze()
+        var others = Store()
+        _ = others.insert(1)
+        _ = others.insert(2)
+        let other = others.freeze()
+
+        #expect(transform.apply(using: empty, Value.make(4)) == nil)
+        #expect(transform.apply(using: other, Value.make(4)) == nil)
+        #expect(try throwing.apply(using: empty, Value.make(4)) == nil)
+        #expect(try throwing.apply(using: other, Value.make(4)) == nil)
     }
 }

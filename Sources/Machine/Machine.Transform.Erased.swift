@@ -13,7 +13,7 @@ extension Machine.Transform {
             @Sendable (
                 borrowing Machine.Capture.Frozen<Mode>,
                 Machine.Value<Mode>
-            ) -> Machine.Value<Mode>
+            ) -> Machine.Value<Mode>?
     }
 }
 
@@ -23,7 +23,7 @@ extension Machine.Transform.Erased {
     public func apply(
         using captures: borrowing Machine.Capture.Frozen<Mode>,
         _ value: Machine.Value<Mode>
-    ) -> Machine.Value<Mode> {
+    ) -> Machine.Value<Mode>? {
         _apply(captures, value)
     }
 }
@@ -37,9 +37,8 @@ extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Reference 
         let raw = capture.raw
         self.capture = raw
         self._apply = { captures, value in
-            captures.with(raw, as: (@Sendable (In) -> Out).self) { transform in
-                value.apply(transform)
-            }
+            guard let transform = captures.read(raw, as: (@Sendable (In) -> Out).self) else { return nil }
+            return value.apply(transform)
         }
     }
 }
@@ -53,9 +52,8 @@ extension Machine.Transform.Erased where Mode == Machine.Capture.Mode.Unchecked 
         let raw = capture.raw
         self.capture = raw
         self._apply = { captures, value in
-            captures.with(raw, as: ((In) -> Out).self) { transform in
-                value.apply(transform)
-            }
+            guard let transform = captures.read(raw, as: ((In) -> Out).self) else { return nil }
+            return value.apply(transform)
         }
     }
 }

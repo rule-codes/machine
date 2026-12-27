@@ -13,7 +13,7 @@ extension Machine.Transform {
             @Sendable (
                 borrowing Machine.Capture.Frozen<Mode>,
                 Machine.Value<Mode>
-            ) throws(Failure) -> Machine.Value<Mode>
+            ) throws(Failure) -> Machine.Value<Mode>?
     }
 }
 
@@ -23,7 +23,7 @@ extension Machine.Transform.Throwing {
     public func apply(
         using captures: borrowing Machine.Capture.Frozen<Mode>,
         _ value: Machine.Value<Mode>
-    ) throws(Failure) -> Machine.Value<Mode> {
+    ) throws(Failure) -> Machine.Value<Mode>? {
         try _apply(captures, value)
     }
 }
@@ -37,9 +37,8 @@ extension Machine.Transform.Throwing where Mode == Machine.Capture.Mode.Referenc
         let raw = capture.raw
         self.capture = raw
 
-        self._apply = { captures, value throws(Failure) -> Machine.Value<Mode> in
-            let slot = captures.slots[raw]
-            let transform = slot.read((@Sendable (In) throws(Failure) -> Out).self)
+        self._apply = { captures, value throws(Failure) -> Machine.Value<Mode>? in
+            guard let transform = captures.read(raw, as: (@Sendable (In) throws(Failure) -> Out).self) else { return nil }
             return try value.apply(transform)
         }
     }
@@ -54,9 +53,8 @@ extension Machine.Transform.Throwing where Mode == Machine.Capture.Mode.Unchecke
         let raw = capture.raw
         self.capture = raw
 
-        self._apply = { captures, value throws(Failure) -> Machine.Value<Mode> in
-            let slot = captures.slots[raw]
-            let transform = slot.read(((In) throws(Failure) -> Out).self)
+        self._apply = { captures, value throws(Failure) -> Machine.Value<Mode>? in
+            guard let transform = captures.read(raw, as: ((In) throws(Failure) -> Out).self) else { return nil }
             return try value.apply(transform)
         }
     }

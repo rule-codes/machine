@@ -133,6 +133,14 @@
         }
 
         @Test
+        func `Machine.Value.read(as:_:) borrows the payload`() {
+            let value = Machine.Value<Machine.Capture.Mode.Reference>.make(1)
+            Self.record("Machine.Value.read(as:_:)", expected: 0) {
+                Benchmark.consume(value.read(as: Int.self) { $0 })
+            }
+        }
+
+        @Test
         func `Machine.Builder.allocate(_:) stores a node`() {
             var builder = Machine.Builder<Int, CancellationError, Machine.Capture.Mode.Reference>()
             Self.record("Machine.Builder.allocate(_:)", expected: 1) {
@@ -146,6 +154,15 @@
             let id = builder.allocate(.hole)
             Self.record("Machine.Builder.subscript(_:)", expected: 0) {
                 Benchmark.consume(builder[id])
+            }
+        }
+
+        @Test
+        func `Machine.Builder.subscript(unchecked:) reads a node`() {
+            var builder = Machine.Builder<Int, CancellationError, Machine.Capture.Mode.Reference>()
+            let id = builder.allocate(.hole)
+            Self.record("Machine.Builder.subscript(unchecked:)", expected: 0) {
+                Benchmark.consume(builder[unchecked: id])
             }
         }
 

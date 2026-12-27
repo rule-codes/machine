@@ -21,7 +21,7 @@ extension Machine {
 
 extension Machine.Value {
 
-    @usableFromInline
+    @inlinable
     func _project<T: ~Copyable>(_: T.Type) -> UnsafePointer<T> {
         unsafe UnsafePointer(storage.payload.assumingMemoryBound(to: T.self))
     }
@@ -30,61 +30,70 @@ extension Machine.Value {
 extension Machine.Value {
 
     @inlinable
-    public subscript<T: ~Copyable>(as type: T.Type) -> T {
-        _read {
-            precondition(self.type == ObjectIdentifier(T.self))
-            yield unsafe _project(type).pointee
-        }
+    public subscript<T>(as type: T.Type) -> T? {
+        guard self.type == ObjectIdentifier(T.self) else { return nil }
+        return unsafe _project(type).pointee
     }
-}
 
-extension Machine.Value {
-
+    @inlinable
+    public func read<T: ~Copyable, Result, Failure: Swift::Error>(
+        as type: T.Type,
+        _ body: (borrowing T) throws(Failure) -> Result
+    ) throws(Failure) -> Result? {
+        guard self.type == ObjectIdentifier(T.self) else { return nil }
+        return try unsafe body(_project(type).pointee)
+    }
 }
 
 extension Machine.Value where Mode == Machine.Capture.Mode.Reference {
 
-    @usableFromInline
-    func apply<In, Out: Sendable>(_ transform: (In) -> Out) -> Machine.Value<Mode> {
-        .make(transform(self[as: In.self]))
+    @inlinable
+    func apply<In, Out: Sendable>(_ transform: (In) -> Out) -> Machine.Value<Mode>? {
+        guard let input = self[as: In.self] else { return nil }
+        return .make(transform(input))
     }
 
-    @usableFromInline
+    @inlinable
     func apply<In, Out: Sendable, E: Swift::Error>(
         _ transform: (In) throws(E) -> Out
-    ) throws(E) -> Machine.Value<Mode> {
-        .make(try transform(self[as: In.self]))
+    ) throws(E) -> Machine.Value<Mode>? {
+        guard let input = self[as: In.self] else { return nil }
+        return .make(try transform(input))
     }
 
-    @usableFromInline
+    @inlinable
     func combine<A, B, Out: Sendable>(
         _ other: Machine.Value<Mode>,
         using combineFn: (A, B) -> Out
-    ) -> Machine.Value<Mode> {
-        .make(combineFn(self[as: A.self], other[as: B.self]))
+    ) -> Machine.Value<Mode>? {
+        guard let a = self[as: A.self], let b = other[as: B.self] else { return nil }
+        return .make(combineFn(a, b))
     }
 }
 
 extension Machine.Value where Mode == Machine.Capture.Mode.Unchecked {
 
-    @usableFromInline
-    func apply<In, Out>(_ transform: (In) -> Out) -> Machine.Value<Mode> {
-        .make(transform(self[as: In.self]))
+    @inlinable
+    func apply<In, Out>(_ transform: (In) -> Out) -> Machine.Value<Mode>? {
+        guard let input = self[as: In.self] else { return nil }
+        return .make(transform(input))
     }
 
-    @usableFromInline
+    @inlinable
     func apply<In, Out, E: Swift::Error>(
         _ transform: (In) throws(E) -> Out
-    ) throws(E) -> Machine.Value<Mode> {
-        .make(try transform(self[as: In.self]))
+    ) throws(E) -> Machine.Value<Mode>? {
+        guard let input = self[as: In.self] else { return nil }
+        return .make(try transform(input))
     }
 
-    @usableFromInline
+    @inlinable
     func combine<A, B, Out>(
         _ other: Machine.Value<Mode>,
         using combineFn: (A, B) -> Out
-    ) -> Machine.Value<Mode> {
-        .make(combineFn(self[as: A.self], other[as: B.self]))
+    ) -> Machine.Value<Mode>? {
+        guard let a = self[as: A.self], let b = other[as: B.self] else { return nil }
+        return .make(combineFn(a, b))
     }
 }
 

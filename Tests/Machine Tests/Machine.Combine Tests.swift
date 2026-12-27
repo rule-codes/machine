@@ -32,11 +32,11 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make(10)
         let b = Value.make(20)
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: Int.self] == 30)
+        #expect(result?[as: Int.self] == 30)
     }
 
     @Test
-    func `combine different types into tuple`() {
+    func `combine different types into tuple`() throws {
         var store = Store()
         let captureID = store.insert(
             { (a: Int, b: String) in (a, b) } as @Sendable (Int, String) -> (Int, String)
@@ -48,7 +48,7 @@ struct `Machine.Combine.Erased Tests` {
         let b = Value.make("hello")
         let result = combine.combine(using: frozen, a, b)
 
-        let tuple = result[as: (Int, String).self]
+        let tuple = try #require(result?[as: (Int, String).self])
         #expect(tuple.0 == 42)
         #expect(tuple.1 == "hello")
     }
@@ -65,11 +65,11 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make("Hello, ")
         let b = Value.make("World!")
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: String.self] == "Hello, World!")
+        #expect(result?[as: String.self] == "Hello, World!")
     }
 
     @Test
-    func `combine into custom struct`() {
+    func `combine into custom struct`() throws {
         struct Point: Sendable {
             var x: Int
             var y: Int
@@ -86,7 +86,7 @@ struct `Machine.Combine.Erased Tests` {
         let y = Value.make(20)
         let result = combine.combine(using: frozen, x, y)
 
-        let point = result[as: Point.self]
+        let point = try #require(result?[as: Point.self])
         #expect(point.x == 10)
         #expect(point.y == 20)
     }
@@ -103,7 +103,7 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make([1, 2, 3])
         let b = Value.make([4, 5, 6])
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: [Int].self] == [1, 2, 3, 4, 5, 6])
+        #expect(result?[as: [Int].self] == [1, 2, 3, 4, 5, 6])
     }
 
     @Test
@@ -118,7 +118,7 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make(42)
         let b = Value.make("keep me")
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: String.self] == "keep me")
+        #expect(result?[as: String.self] == "keep me")
     }
 
     @Test
@@ -133,7 +133,7 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make("keep me")
         let b = Value.make(42)
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: String.self] == "keep me")
+        #expect(result?[as: String.self] == "keep me")
     }
 
     @Test
@@ -151,7 +151,7 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make("left")
         let b = Value.make("right")
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: String.self] == "left-right")
+        #expect(result?[as: String.self] == "left-right")
     }
 
     @Test
@@ -169,6 +169,20 @@ struct `Machine.Combine.Erased Tests` {
         let a = Value.make(5)
         let b = Value.make(10)
         let result = combine.combine(using: frozen, a, b)
-        #expect(result[as: Int?.self] == 15)
+        #expect(result?[as: Int?.self] == 15)
+    }
+
+    @Test
+    func `values or captures that do not fit give nothing`() {
+        var store = Store()
+        let count: @Sendable (Int, String) -> Int = { $0 + $1.utf8.count }
+        let combine = Machine.Combine.Erased<Reference>(capture: store.insert(count))
+        let frozen = store.freeze()
+        let empty = Store().freeze()
+
+        #expect(combine.combine(using: frozen, Value.make(1), Value.make("ab"))?[as: Int.self] == 3)
+        #expect(combine.combine(using: frozen, Value.make("a"), Value.make("ab")) == nil)
+        #expect(combine.combine(using: frozen, Value.make(1), Value.make(2)) == nil)
+        #expect(combine.combine(using: empty, Value.make(1), Value.make("ab")) == nil)
     }
 }

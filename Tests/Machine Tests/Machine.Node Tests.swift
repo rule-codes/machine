@@ -91,7 +91,7 @@ struct `Machine.Node Tests` {
             #expect(child == childId)
 
             let result = t.apply(using: frozen, Value.make(21))
-            #expect(result[as: Int.self] == 42)
+            #expect(result?[as: Int.self] == 42)
         } else {
             Issue.record("Expected map case")
         }
@@ -114,7 +114,7 @@ struct `Machine.Node Tests` {
             #expect(child == childId)
 
             let result = try t.apply(using: frozen, Value.make(10))
-            #expect(result[as: Int.self] == 10)
+            #expect(result?[as: Int.self] == 10)
         } else {
             Issue.record("Expected tryMap case")
         }
@@ -154,7 +154,7 @@ struct `Machine.Node Tests` {
             #expect(a == aId)
             #expect(b == bId)
             let result = c.combine(using: frozen, Value.make(10), Value.make(20))
-            #expect(result[as: Int.self] == 30)
+            #expect(result?[as: Int.self] == 30)
         } else {
             Issue.record("Expected sequence case")
         }
@@ -197,7 +197,7 @@ struct `Machine.Node Tests` {
 
             let values = [Value.make(1), Value.make(2)]
             let result = f.finalize(using: frozen, values)
-            #expect(result[as: [Int].self] == [1, 2])
+            #expect(result?[as: [Int].self] == [1, 2])
         } else {
             Issue.record("Expected many case")
         }
@@ -218,9 +218,9 @@ struct `Machine.Node Tests` {
             #expect(child == childId)
 
             let wrapped = wrap.apply(using: frozen, Value.make(42))
-            #expect(wrapped[as: Int?.self] == 42)
+            #expect(wrapped?[as: Int?.self] == 42)
 
-            #expect(none[as: Int?.self] == nil)
+            #expect(none[as: Int?.self] == .some(nil))
         } else {
             Issue.record("Expected optional case")
         }

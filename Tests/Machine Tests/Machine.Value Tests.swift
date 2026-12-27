@@ -25,14 +25,14 @@ struct `Machine.Value Tests` {
     }
 
     @Test
-    func `make works with custom struct`() {
+    func `make works with custom struct`() throws {
         struct Point: Sendable {
             var x: Int
             var y: Int
         }
         let point = Point(x: 10, y: 20)
         let value = Value.make(point)
-        let extracted = value[as: Point.self]
+        let extracted = try #require(value[as: Point.self])
         #expect(extracted.x == 10)
         #expect(extracted.y == 20)
     }
@@ -81,14 +81,14 @@ struct `Machine.Value Tests` {
         let optional: Int? = nil
         let value = Value.make(optional)
         let extracted = value[as: Int?.self]
-        #expect(extracted == nil)
+        #expect(extracted == .some(nil))
     }
 
     @Test
-    func `make works with tuple`() {
+    func `make works with tuple`() throws {
         let tuple = (1, "two", 3.0)
         let value = Value.make(tuple)
-        let extracted = value[as: (Int, String, Double).self]
+        let extracted = try #require(value[as: (Int, String, Double).self])
         #expect(extracted.0 == 1)
         #expect(extracted.1 == "two")
         #expect(extracted.2 == 3.0)
@@ -103,5 +103,21 @@ struct `Machine.Value Tests` {
         #expect(value1[as: Int.self] == 1)
         #expect(value2[as: Int.self] == 2)
         #expect(value3[as: String.self] == "three")
+    }
+
+    @Test
+    func `a value read as another type gives nothing`() {
+        let value = Value.make(1)
+        #expect(value[as: String.self] == nil)
+        #expect(value[as: Int?.self] == .none)
+        #expect(value[as: Int.self] == 1)
+    }
+
+    @Test
+    func `a value that cannot be copied is read in place`() {
+        struct Token: ~Copyable, Sendable { let id: Int }
+        let value = Value.make(Token(id: 7))
+        #expect(value.read(as: Token.self) { $0.id } == 7)
+        #expect(value.read(as: Int.self) { $0 } == nil)
     }
 }

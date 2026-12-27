@@ -112,7 +112,7 @@ struct `Machine.Program Tests` {
         var builder = TestBuilder()
         let id = builder.allocate(TestNode.hole)
 
-        builder[id] = .leaf(.readByte)
+        builder[unchecked: id] = .leaf(.readByte)
         let program = builder.build()
 
         if case .leaf(let leaf) = program[id] {
@@ -186,7 +186,7 @@ struct `Machine.Program Tests` {
 
         let bodyId = builder.allocate(TestNode.ref(recursiveId))
 
-        builder[recursiveId] = .leaf(.readByte)
+        builder[unchecked: recursiveId] = .leaf(.readByte)
 
         let program = builder.build()
 
@@ -284,7 +284,7 @@ struct `Machine.Program Tests` {
 
         if case .optional(let childId, _, let none) = program[optId] {
             #expect(childId == child)
-            #expect(none[as: Int?.self] == nil)
+            #expect(none[as: Int?.self] == .some(nil))
         } else {
             Issue.record("Expected optional node")
         }
@@ -300,30 +300,44 @@ struct `Machine.Program Tests` {
         let transform = Machine.Transform.Throwing<Reference, Failure>(capture: builder.captures.insert(double))
         let program = builder.build()
 
-        #expect(try transform.apply(using: program.captures, Value.make(21))[as: Int.self] == 42)
+        #expect(try transform.apply(using: program.captures, Value.make(21))?[as: Int.self] == 42)
         #expect(throws: Failure.failed) { try transform.apply(using: program.captures, Value.make(-1)) }
     }
 
     @Test
-    func `captures with slot ID reads the stored value`() {
+    func `a node past the last one is absent`() {
         var builder = TestBuilder()
-        let id = builder.captures.insert(7)
+        let id = builder.allocate(.leaf(.readByte))
+        let past = TestNode.ID(1)
+        guard case .leaf = builder[id], case .leaf = builder[unchecked: id] else {
+            Issue.record("Expected a leaf node")
+            return
+        }
+        #expect(builder[past] == nil)
         let program = builder.build()
-
-        let read = program.captures.with(id.raw, as: Int.self) { $0 + 1 }
-        #expect(read == 8)
+        #expect(program[past] == nil)
     }
+}
 
-    @Test
-    func `captures with slot ID rethrows the body error`() {
-        var builder = TestBuilder()
-        let id = builder.captures.insert(7)
-        let program = builder.build()
+#if os(macOS) || os(Linux) || os(Windows)
+    extension `Machine.Program Tests` {
 
-        #expect(throws: Failure.failed) {
-            try program.captures.with(id.raw, as: Int.self) { (_: Int) throws(Failure) -> Int in
-                throw .failed
+        @Test(.timeLimit(.minutes(1)))
+        func `an unchecked read of a builder stops past its last node`() async {
+            await #expect(processExitsWith: .failure) {
+                var builder = Machine.Builder<Int, Never, Reference>()
+                _ = builder.allocate(.leaf(1))
+                _ = builder[unchecked: 1]
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an unchecked write to a builder stops past its last node`() async {
+            await #expect(processExitsWith: .failure) {
+                var builder = Machine.Builder<Int, Never, Reference>()
+                _ = builder.allocate(.leaf(1))
+                builder[unchecked: 1] = .hole
             }
         }
     }
-}
+#endif

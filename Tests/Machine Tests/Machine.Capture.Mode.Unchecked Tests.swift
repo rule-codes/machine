@@ -63,12 +63,46 @@ struct `Machine.Capture.Mode.Unchecked Tests` {
         let program = builder.build()
         let frozen = program.captures
 
-        #expect(transform.apply(using: frozen, Value.make(1))[as: Int.self] == 2)
-        #expect(try throwing.apply(using: frozen, Value.make(4))[as: Int.self] == 8)
+        #expect(transform.apply(using: frozen, Value.make(1))?[as: Int.self] == 2)
+        #expect(try throwing.apply(using: frozen, Value.make(4))?[as: Int.self] == 8)
         #expect(throws: Failure.negative) { try throwing.apply(using: frozen, Value.make(-1)) }
-        #expect(combine.combine(using: frozen, Value.make(2), Value.make(3))[as: Int.self] == 5)
+        #expect(combine.combine(using: frozen, Value.make(2), Value.make(3))?[as: Int.self] == 5)
         #expect(next.next(using: frozen, Value.make(0)) == leaf)
-        #expect(finalize.finalize(using: frozen, [Value.make(1), Value.make(2)])[as: [Int].self] == [1, 2])
+        #expect(finalize.finalize(using: frozen, [Value.make(1), Value.make(2)])?[as: [Int].self] == [1, 2])
         #expect(counter.count == 5)
+    }
+
+    @Test
+    func `a step gives nothing for a value or captures that do not fit`() throws(Failure) {
+        var store = Machine.Capture.Store<Unchecked>()
+        let negate: (Int) -> Int = { -$0 }
+        let check: (Int) throws(Failure) -> Int = { (value: Int) throws(Failure) -> Int in value }
+        let add: (Int, Int) -> Int = { $0 + $1 }
+        let count: ([Value]) -> [Int] = { [$0.count] }
+        let transform = Machine.Transform.Erased<Unchecked>(capture: store.insert(negate))
+        let throwing = Machine.Transform.Throwing<Unchecked, Failure>(capture: store.insert(check))
+        let combine = Machine.Combine.Erased<Unchecked>(capture: store.insert(add))
+        let next = Machine.Next.Erased<Unchecked, Int>(capture: store.insert(negate))
+        let finalize = Machine.Finalize.Array<Unchecked>(elementType: Int.self, store: &store)
+        let counting = Machine.Finalize.Array<Unchecked>(capture: store.insert(count))
+        let frozen = store.freeze()
+        let one = Value.make(1)
+        let text = Value.make("1")
+
+        #expect(transform.apply(using: frozen, text) == nil)
+        #expect(try throwing.apply(using: frozen, text) == nil)
+        #expect(combine.combine(using: frozen, text, one) == nil)
+        #expect(combine.combine(using: frozen, one, text) == nil)
+        #expect(next.next(using: frozen, text) == nil)
+        #expect(finalize.finalize(using: frozen, [one, text]) == nil)
+        #expect(counting.finalize(using: frozen, [one, text])?[as: [Int].self] == [2])
+
+        let empty = Machine.Capture.Store<Unchecked>().freeze()
+        #expect(transform.apply(using: empty, one) == nil)
+        #expect(try throwing.apply(using: empty, one) == nil)
+        #expect(combine.combine(using: empty, one, one) == nil)
+        #expect(next.next(using: empty, one) == nil)
+        #expect(finalize.finalize(using: empty, [one]) == nil)
+        #expect(counting.finalize(using: empty, [one]) == nil)
     }
 }

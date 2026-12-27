@@ -156,4 +156,16 @@ struct `Machine.Next.Erased Tests` {
         let input = Value.make(["a", "b", "c"])
         #expect(next.next(using: frozen, input) == 3)
     }
+
+    @Test
+    func `a value or captures that do not fit give no node`() {
+        var store = Store()
+        let successor: @Sendable (Int) -> Int = { $0 + 1 }
+        let next = Machine.Next.Erased<Reference, Int>(capture: store.insert(successor))
+        let frozen = store.freeze()
+        let empty = Store().freeze()
+
+        #expect(next.next(using: frozen, Value.make("1")) == nil)
+        #expect(next.next(using: empty, Value.make(1)) == nil)
+    }
 }

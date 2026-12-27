@@ -30,7 +30,7 @@ extension Machine.Program: Sendable where Leaf: Sendable, Mode: Sendable {}
 extension Machine.Program {
 
     @inlinable
-    public subscript(id: Machine.Node<Leaf, Failure, Mode>.ID) -> Machine.Node<Leaf, Failure, Mode> {
-        graph[unchecked: id]
+    public subscript(id: Machine.Node<Leaf, Failure, Mode>.ID) -> Machine.Node<Leaf, Failure, Mode>? {
+        graph[id]
     }
 }

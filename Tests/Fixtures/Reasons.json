@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Machine/Machine.Builder.swift subscript call",
+    "digest": "bd285580d714a738-2ec5bc9c32837608",
+    "claim": "precondition",
+    "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node the builder does not hold. The node must be below count: the exit test 'an unchecked write to a builder stops past its last node' holds the first node outside.",
+    "writer": 9921
+  },
+  {
+    "place": "Sources/Machine/Machine.Builder.swift subscript call",
+    "digest": "056d8f28f02ffa43-2ec5bc9c32837608",
+    "claim": "precondition",
+    "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node the builder does not hold. The node must be below count: the exit test 'an unchecked read of a builder stops past its last node' holds the first node outside.",
+    "writer": 9921
+  }
+]

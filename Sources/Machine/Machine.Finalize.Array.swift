@@ -13,7 +13,7 @@ extension Machine.Finalize {
             @Sendable (
                 borrowing Machine.Capture.Frozen<Mode>,
                 [Machine.Value<Mode>]
-            ) -> Machine.Value<Mode>
+            ) -> Machine.Value<Mode>?
     }
 }
 
@@ -23,7 +23,7 @@ extension Machine.Finalize.Array {
     public func finalize(
         using captures: borrowing Machine.Capture.Frozen<Mode>,
         _ values: [Machine.Value<Mode>]
-    ) -> Machine.Value<Mode> {
+    ) -> Machine.Value<Mode>? {
         _finalize(captures, values)
     }
 }
@@ -37,10 +37,8 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Reference {
         let raw = capture.raw
         self.capture = raw
         self._finalize = { captures, values in
-            captures.with(raw, as: (@Sendable ([Machine.Value<Mode>]) -> [T]).self) {
-                finalizeFn in
-                Machine.Value<Mode>.make(finalizeFn(values))
-            }
+            guard let finalizeFn = captures.read(raw, as: (@Sendable ([Machine.Value<Mode>]) -> [T]).self) else { return nil }
+            return .make(finalizeFn(values))
         }
     }
 
@@ -49,11 +47,15 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Reference {
         elementType: T.Type,
         store: inout Machine.Capture.Store<Mode>
     ) {
-        let finalizeFn: @Sendable ([Machine.Value<Mode>]) -> [T] = { values in
-            values.map { $0[as: T.self] }
+        let finalizeFn: @Sendable ([Machine.Value<Mode>]) -> [T]? = { $0.payloads(as: T.self) }
+        let raw = store.insert(finalizeFn).raw
+        self.capture = raw
+        self._finalize = { captures, values in
+            guard let finalizeFn = captures.read(raw, as: (@Sendable ([Machine.Value<Mode>]) -> [T]?).self),
+                let elements = finalizeFn(values)
+            else { return nil }
+            return .make(elements)
         }
-        let captureID = store.insert(finalizeFn)
-        self.init(capture: captureID)
     }
 }
 
@@ -66,9 +68,8 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Unchecked {
         let raw = capture.raw
         self.capture = raw
         self._finalize = { captures, values in
-            captures.with(raw, as: (([Machine.Value<Mode>]) -> [T]).self) { finalizeFn in
-                Machine.Value<Mode>.make(finalizeFn(values))
-            }
+            guard let finalizeFn = captures.read(raw, as: (([Machine.Value<Mode>]) -> [T]).self) else { return nil }
+            return .make(finalizeFn(values))
         }
     }
 
@@ -77,10 +78,14 @@ extension Machine.Finalize.Array where Mode == Machine.Capture.Mode.Unchecked {
         elementType: T.Type,
         store: inout Machine.Capture.Store<Mode>
     ) {
-        let finalizeFn: ([Machine.Value<Mode>]) -> [T] = { values in
-            values.map { $0[as: T.self] }
+        let finalizeFn: ([Machine.Value<Mode>]) -> [T]? = { $0.payloads(as: T.self) }
+        let raw = store.insert(finalizeFn).raw
+        self.capture = raw
+        self._finalize = { captures, values in
+            guard let finalizeFn = captures.read(raw, as: (([Machine.Value<Mode>]) -> [T]?).self),
+                let elements = finalizeFn(values)
+            else { return nil }
+            return .make(elements)
         }
-        let captureID = store.insert(finalizeFn)
-        self.init(capture: captureID)
     }
 }

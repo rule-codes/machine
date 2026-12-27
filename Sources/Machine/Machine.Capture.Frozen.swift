@@ -15,4 +15,12 @@ extension Machine.Capture {
     }
 }
 
+extension Machine.Capture.Frozen {
+
+    @inlinable
+    func read<Value>(_ raw: Machine.Capture.Slot.ID, as type: Value.Type) -> Value? {
+        slots[raw]?.read(type)
+    }
+}
+
 extension Machine.Capture.Frozen: Sendable where Mode: Sendable {}

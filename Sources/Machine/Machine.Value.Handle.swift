@@ -16,19 +16,3 @@ extension Machine.Value {
         }
     }
 }
-
-extension Machine.Value {
-
-    @usableFromInline
-    static func _makeHandle(slot: UInt32, generation: UInt32) -> Handle {
-        Handle(index: Ordinal(UInt(slot)), generation: generation)
-    }
-
-    @usableFromInline
-    static func _slot(_ handle: Handle) -> UInt32 {
-        guard let slot = UInt32(exactly: UInt(bitPattern: Int(bitPattern: handle.index))) else {
-            preconditionFailure("Machine.Value.Handle: no slot has this index")
-        }
-        return slot
-    }
-}

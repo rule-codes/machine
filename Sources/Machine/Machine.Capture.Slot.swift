@@ -29,14 +29,14 @@ extension Machine.Capture {
 
 extension Machine.Capture.Slot {
 
-    @usableFromInline
+    @inlinable
     func _project<T>(_: T.Type) -> UnsafePointer<T> {
         unsafe UnsafePointer(storage.payload.assumingMemoryBound(to: T.self))
     }
 
-    @usableFromInline
-    func read<T>(_: T.Type) -> T {
-        precondition(type == ObjectIdentifier(T.self))
+    @inlinable
+    func read<T>(_: T.Type) -> T? {
+        guard type == ObjectIdentifier(T.self) else { return nil }
         return unsafe _project(T.self).pointee
     }
 }

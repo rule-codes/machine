@@ -19,7 +19,7 @@ struct `Machine.Value.Arena Tests` {
         let value = Value.make(42)
         let handle = arena.allocate(value)
         let read = arena.read(handle)
-        #expect(read[as: Int.self] == 42)
+        #expect(read?[as: Int.self] == 42)
     }
 
     @Test
@@ -28,7 +28,7 @@ struct `Machine.Value.Arena Tests` {
         let value = Value.make("test")
         let handle = arena.allocate(value)
         let read = arena.read(handle)
-        #expect(read[as: String.self] == "test")
+        #expect(read?[as: String.self] == "test")
     }
 
     @Test
@@ -47,10 +47,8 @@ struct `Machine.Value.Arena Tests` {
     func `allocate auto-expands capacity`() {
         var arena = Arena(capacity: 2)
 
-        for i in 0..<10 {
-            _ = arena.allocate(Value.make(i))
-        }
-
+        let handles = (0..<10).map { arena.allocate(Value.make($0)) }
+        #expect(handles.map { arena.release($0)?[as: Int.self] } == Swift::Array(0..<10))
     }
 
     @Test
@@ -58,8 +56,8 @@ struct `Machine.Value.Arena Tests` {
         var arena = Arena(capacity: 0)
         let first = arena.allocate(Value.make(1))
         let second = arena.allocate(Value.make(2))
-        #expect(arena.read(first)[as: Int.self] == 1)
-        #expect(arena.read(second)[as: Int.self] == 2)
+        #expect(arena.read(first)?[as: Int.self] == 1)
+        #expect(arena.read(second)?[as: Int.self] == 2)
     }
 
     @Test
@@ -67,7 +65,7 @@ struct `Machine.Value.Arena Tests` {
         var arena = Arena()
         let handle = arena.allocate(Value.make(123))
         let value = arena.read(handle)
-        #expect(value[as: Int.self] == 123)
+        #expect(value?[as: Int.self] == 123)
     }
 
     @Test
@@ -78,8 +76,8 @@ struct `Machine.Value.Arena Tests` {
         let value1 = arena.read(handle)
         let value2 = arena.read(handle)
 
-        #expect(value1[as: Int.self] == 42)
-        #expect(value2[as: Int.self] == 42)
+        #expect(value1?[as: Int.self] == 42)
+        #expect(value2?[as: Int.self] == 42)
     }
 
     @Test
@@ -88,7 +86,7 @@ struct `Machine.Value.Arena Tests` {
         let handle = arena.allocate(Value.make(99))
 
         let value = arena.release(handle)
-        #expect(value[as: Int.self] == 99)
+        #expect(value?[as: Int.self] == 99)
     }
 
     @Test
@@ -98,9 +96,9 @@ struct `Machine.Value.Arena Tests` {
         let h2 = arena.allocate(Value.make("second"))
         let h3 = arena.allocate(Value.make("third"))
 
-        #expect(arena.read(h1)[as: String.self] == "first")
-        #expect(arena.read(h2)[as: String.self] == "second")
-        #expect(arena.read(h3)[as: String.self] == "third")
+        #expect(arena.read(h1)?[as: String.self] == "first")
+        #expect(arena.read(h2)?[as: String.self] == "second")
+        #expect(arena.read(h3)?[as: String.self] == "third")
     }
 
     @Test
@@ -114,7 +112,7 @@ struct `Machine.Value.Arena Tests` {
 
         let handle = arena.allocate(Value.make(100))
         let value = arena.read(handle)
-        #expect(value[as: Int.self] == 100)
+        #expect(value?[as: Int.self] == 100)
     }
 
     @Test
@@ -150,10 +148,10 @@ struct `Machine.Value.Arena Tests` {
 
         _ = arena.release(h1)
 
-        #expect(arena.read(h2)[as: String.self] == "b")
+        #expect(arena.read(h2)?[as: String.self] == "b")
 
         let h3 = arena.allocate(Value.make("c"))
-        #expect(arena.read(h3)[as: String.self] == "c")
+        #expect(arena.read(h3)?[as: String.self] == "c")
     }
 
     @Test
@@ -164,5 +162,35 @@ struct `Machine.Value.Arena Tests` {
         #expect(first.index == Ordinal(0))
         #expect(second.index == Ordinal(1))
         #expect(second == Handle(index: 1, generation: 0))
+    }
+
+    @Test
+    func `a released handle holds no value`() {
+        var arena = Arena()
+        let handle = arena.allocate(Value.make(1))
+        #expect(arena.release(handle)?[as: Int.self] == 1)
+        #expect(arena.read(handle) == nil)
+        #expect(arena.release(handle) == nil)
+    }
+
+    @Test
+    func `a handle from before a reset holds no value`() {
+        var arena = Arena()
+        let old = arena.allocate(Value.make(1))
+        arena.reset()
+        let new = arena.allocate(Value.make(2))
+        #expect(arena.read(old) == nil)
+        #expect(arena.release(old) == nil)
+        #expect(new == Handle(index: 0, generation: 1))
+        #expect(arena.read(new)?[as: Int.self] == 2)
+    }
+
+    @Test(arguments: [Ordinal(1), Ordinal(UInt(UInt32.max) + 1), Ordinal(UInt(Int.max) + 1), Ordinal(UInt.max)])
+    func `a handle past the last value holds none`(index: Ordinal) {
+        var arena = Arena()
+        _ = arena.allocate(Value.make(1))
+        let handle = Handle(index: index, generation: 0)
+        #expect(arena.read(handle) == nil)
+        #expect(arena.release(handle) == nil)
     }
 }
