@@ -18,6 +18,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
         .package(url: "https://github.com/rule-codes/graph", branch: "main"),
+        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Memory"]),
     ],
     targets: [
         .target(
@@ -27,6 +28,7 @@ let package = Package(
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Graph", package: "graph"),
+                .product(name: "Storage", package: "storage"),
             ]
         ),
         .testTarget(

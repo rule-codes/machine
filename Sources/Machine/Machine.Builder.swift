@@ -1,5 +1,6 @@
 public import Graph
 public import Ordinal
+public import Storage
 public import Tagged
 
 extension Machine {
@@ -14,7 +15,7 @@ extension Machine {
 
         @inlinable
         public init(depth: Cardinal? = nil) {
-            self.storage = .init(capacity: .one)
+            self.storage = .init(capacity: .init(clamping: .one))
             self.captures = Capture.Store<Mode>()
             self.depth = depth
         }
