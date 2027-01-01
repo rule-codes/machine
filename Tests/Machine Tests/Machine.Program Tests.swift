@@ -1,6 +1,7 @@
 import Cardinal
 import Graph
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -322,7 +323,7 @@ struct `Machine.Program Tests` {
 #if os(macOS) || os(Linux) || os(Windows)
     extension `Machine.Program Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an unchecked read of a builder stops past its last node`() async {
             await #expect(processExitsWith: .failure) {
                 var builder = Machine.Builder<Int, Never, Reference>()
@@ -331,7 +332,7 @@ struct `Machine.Program Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an unchecked write to a builder stops past its last node`() async {
             await #expect(processExitsWith: .failure) {
                 var builder = Machine.Builder<Int, Never, Reference>()
